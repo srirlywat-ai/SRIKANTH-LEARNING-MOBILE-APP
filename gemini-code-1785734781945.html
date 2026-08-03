@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes" />
+<title>SRIKANTH LEARNING APP</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+
+<style>
+  :root { 
+    --primary: #2563eb; 
+    --primary-light: #3b82f6; 
+    --primary-dark: #1e40af; 
+    --secondary: #64748b; 
+    --secondary-light: #94a3b8; 
+    --success: #22c55e;
+    --danger: #ef4444;
+    --bg: #f1f5f9; 
+    --card: #ffffff; 
+    --text: #0f172a; 
+    --border: #cbd5e1;
+  }
+  
+  [data-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-light: #60a5fa;
+    --primary-dark: #1d4ed8;
+    --secondary: #94a3b8;
+    --secondary-light: #cbd5e1;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --border: #334155;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body { 
+    font-family: "Segoe UI", system-ui, sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    margin: 0; 
+    padding: 0; 
+    transition: background 0.3s, color 0.3s;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; 
+  }
+  
+  h1, h2, h3, h4, h5, h6 { text-transform: uppercase; margin-top: 0; color: var(--text); }
+  p { color: var(--text); }
+
+  /* App Header */
+  .app-header {
+      background: var(--primary);
+      color: white;
+      padding: 0 1rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+      z-index: 50;
+  }
+
+  .icon-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      color: white;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+  }
+
+  /* Main Content Area */
+  .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      padding-bottom: 90px;
+      -webkit-overflow-scrolling: touch;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav-btn { 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary); 
+    font-weight: 600; 
+    cursor: pointer; 
+    font-size: 0.75rem; 
+    border: none;
+    background: transparent;
+    width: 25%;
+    height: 100%;
+    transition: color 0.2s;
+  }
+  
+  .nav-btn.active { color: var(--primary); }
+  .nav-btn .icon { font-size: 1.4rem; margin-bottom: 2px; }
+
+  /* Mobile Menu Bottom Sheet */
+  .mobile-menu-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 150;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+  }
+  .mobile-menu-overlay.show { display: block; opacity: 1; }
+
+  .mobile-menu {
+      position: fixed;
+      bottom: -100%;
+      left: 0;
+      width: 100%;
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      padding: 1.5rem;
+      z-index: 200;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+      transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .mobile-menu.show { bottom: 0; }
+
+  .menu-drag-handle {
+      width: 40px; height: 5px; 
+      background: var(--border); 
+      border-radius: 5px; 
+      margin: 0 auto 15px;
+  }
+
+  .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  .menu-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      font-weight: bold;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+  }
+  .menu-item .icon { font-size: 1.5rem; }
+
+  /* Standard Elements */
+  .btn { width:100%; padding: 1rem; border-radius: 0.75rem; border: none; cursor: pointer; background: var(--primary); color: white; font-weight: bold; font-size: 1rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: 0.2s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-sm { padding: 0.5rem; font-size: 0.85rem; width: auto;}
+
+  .container { max-width: 600px; margin: 0 auto; width: 100%; }
+  .section { display: none; animation: fadeIn 0.3s; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { background: var(--card); border-radius: 1rem; padding: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 1rem; border: 1px solid var(--border); color: var(--text); }
+  
+  input, select, textarea { width: 100%; padding: 0.8rem; font-size: 0.95rem; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 0.5rem; margin-bottom: 1rem; max-width: 100%; }
+  textarea { resize: vertical; min-height: 80px; }
+  .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 1rem; }
+  
+  #viewContainer, #quizContainer, #searchContainer, #bookmarkContainer, #homeQuickSearchResults { display: flex; flex-direction: column; gap: 1rem; }
+  
+  .mcq-card { border: 1px solid var(--border); padding: 1rem; border-radius: 0.75rem; background: var(--card); display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .mcq-q { word-wrap: break-word; white-space: pre-wrap; margin-bottom: 10px; color: var(--text); font-size: 1.05rem; line-height: 1.5; }
+  .bookmark-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--border); }
+  .bookmark-btn.bookmarked { color: #f59e0b; }
+
+  .mcq-opt { padding: 0.8rem; border: 1px solid var(--border); border-radius: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; font-size: 0.95rem; background: var(--bg); color: var(--text); word-wrap: break-word; line-height: 1.4;}
+  .mcq-opt.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534 !important; font-weight: bold;}
+  .mcq-opt.wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; text-decoration: line-through;}
+  .mcq-opt.selected { background: #e0e7ff; border-color: var(--primary); } 
+  .note-box { margin-top: 10px; padding: 0.75rem; background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; font-size: 0.95rem; color: #d97706; border-radius: 0 0.375rem 0.375rem 0; word-wrap: break-word; line-height: 1.5; }
+
+  .carousel-container { position: relative; height: 40vh; background: #111; border-radius: 0.75rem; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .carousel-img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+  #carouselPlaceholder { position: absolute; text-align: center; width: 100%; color: #aaa; padding: 1rem; }
+  .carousel-ctrl { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; border: none; padding: 1rem; cursor: pointer; font-size: 1.2rem; border-radius: 50%; z-index: 50; }
+  .c-prev { left: 10px; } .c-next { right: 10px; }
+  
+  .note-display-home { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 1rem; border-radius: 0.5rem; margin-top: 10px; font-size: 0.95rem; white-space: pre-wrap; font-weight: 500; min-height: 100px; color: var(--text); line-height: 1.6;}
+  .note-point { display: block; margin-bottom: 0.5rem; }
+  
+  .dynamic-banner { background: var(--card); border-radius: 0.75rem; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 1rem; border-left: 4px solid var(--primary); font-size: 0.95rem; display: flex; align-items: center; min-height: 80px; border: 1px solid var(--border); color: var(--text);}
+  .dynamic-banner.notes-banner { border-left-color: var(--success); }
+  
+  .pdf-viewer-container { background: #525659; padding: 10px; border-radius: 8px; height: 70vh; overflow-y: auto; text-align: center; -webkit-overflow-scrolling: touch; }
+  .pdf-page-canvas { box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin-bottom: 10px; max-width: 100%; width: 100%; height: auto;}
+  
+  .exam-history-item { background: var(--bg); border: 1px solid var(--border); padding: 1rem; border-radius: 0.75rem; margin-bottom: 0.8rem; display: flex; flex-direction: column; gap: 10px; color: var(--text); }
+
+  #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #334155; color: white; padding: 12px 24px; border-radius: 30px; opacity: 0; transition: opacity 0.3s, top 0.3s; pointer-events: none; z-index: 9999; max-width: 90%; text-align: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15);}
+  #toast.show { opacity: 1; top: 70px; }
+
+  .timer-badge { font-size: 1.5rem; font-weight: bold; background: var(--primary); color: white; padding: 0.6rem 1.5rem; border-radius: 2rem; display: inline-block; margin-bottom: 1rem; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+
+  /* Fullscreen Image Modal */
+  #imageModal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.95); align-items: center; justify-content: center; flex-direction: column; }
+  #imageModal img { width: 100vw; height: 100vh; object-fit: contain; }
+  #imageModal .close-modal { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 40px; cursor: pointer; z-index: 2010; background: rgba(0,0,0,0.5); width: 50px; height: 50px; text-align: center; line-height: 45px; border-radius: 50%; }
+  .modal-actions { position: absolute; bottom: 30px; display: flex; flex-direction: column; gap: 10px; z-index: 2010; width: 90%; max-width: 400px;}
+
+  /* Password Overlay */
+  #passwordOverlay, #deletePasswordModal { position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .password-box { background: var(--card); padding: 2rem; border-radius: 1.5rem; border: 1px solid var(--border); text-align: center; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+
+  /* Syllabus Tree Styles */
+  .syllabus-category { margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden; background: var(--card); }
+  .syllabus-cat-header { background: var(--bg); padding: 1rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.95rem; color: var(--text);}
+  .syllabus-sub-list { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .syllabus-sub-item { font-size: 0.85rem; color: var(--text); display: flex; justify-content: space-between; padding: 0.8rem; background: var(--card); border-radius: 0.5rem; border: 1px solid var(--border); margin-bottom: 0.3rem;}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD PROTECTION OVERLAY -->
+<div id="passwordOverlay">
+    <div class="password-box">
+        <h2 style="color:var(--primary); margin-top:0;">🔒 App Locked</h2>
+        <p style="color:var(--secondary); font-size:0.9rem; margin-bottom:1.5rem;">Enter your PIN to open Srikanth Learning App.</p>
+        <input type="password" id="appPasswordInput" placeholder="Enter PIN..." style="text-align:center; font-size:1.5rem; letter-spacing:5px;">
+        <button class="btn" onclick="verifyAppPassword()">Unlock</button>
+        <p style="margin-top: 20px;"><a href="#" onclick="resetAppEmergency()" style="color:var(--danger); font-size:0.8rem; text-decoration:none;">Forgot PIN? Factory Reset App</a></p>
+    </div>
+</div>
+
+<!-- PASSWORD PROMPT MODAL FOR DELETIONS -->
+<div id="deletePasswordModal" style="display:none;">
+    <div class="password-box">
+        <h3 style="color:var(--danger); margin-top:0;">🔐 Authorization</h3>
+        <p style="color:var(--secondary); font-size:0.9rem; margin-bottom:1rem;">Enter PIN to confirm deletion:</p>
+        <input type="password" id="deleteActionPasswordInput" placeholder="PIN..." style="text-align:center; font-size:1.5rem; letter-spacing:5px;">
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
+            <button class="btn btn-danger" onclick="executeVerifiedDeletion()">Confirm Delete</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('deletePasswordModal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- FULLSCREEN IMAGE MODAL -->
+<div id="imageModal">
+    <span class="close-modal" onclick="closeImageModal()">&times;</span>
+    <img id="modalImage" src="" alt="Fullscreen Cheat Sheet">
+    <div class="modal-actions">
+        <a id="downloadModalBtn" class="btn" download="cheatsheet.jpg">⬇️ Save Image</a>
+        <button class="btn btn-danger" onclick="requestDeleteModalImage()">🗑️ Delete Image</button>
+    </div>
+</div>
+
+<!-- APP HEADER -->
+<header class="app-header">
+    <h3 style="margin:0; font-size:1.1rem; letter-spacing:1px; display:flex; align-items:center; gap:8px;">
+        <span>🎓</span> SRIKANTH APP
+    </h3>
+    <button class="icon-btn" onclick="toggleDarkMode()" id="darkModeBtn">☀️</button>
+</header>
+
+<!-- MAIN CONTENT CONTAINER -->
+<main class="app-content">
+  <div id="toast">Success</div>
+
+  <div class="container">
+
+    <!-- HOME PAGE -->
+    <div id="home" class="section active">
+      <div class="card" style="background: linear-gradient(135deg, rgba(37,99,235,0.05), rgba(59,130,246,0.1)); border: none;">
+          <h3 style="color:var(--primary-dark); margin-top: 0; margin-bottom: 15px; text-align:center;">📊 Progress Dashboard</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; text-align: center;">
+              <div style="background:var(--card); padding:15px 5px; border-radius:0.75rem; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                  <div style="font-size:1.5rem; font-weight:bold; color:var(--primary);" id="dashCovered">0</div>
+                  <div style="font-size:0.75rem; color:var(--secondary); font-weight:bold;">COVERED</div>
+              </div>
+              <div style="background:var(--card); padding:15px 5px; border-radius:0.75rem; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                  <div style="font-size:1.5rem; font-weight:bold; color:var(--danger);" id="dashUntouched">0</div>
+                  <div style="font-size:0.75rem; color:var(--secondary); font-weight:bold;">PENDING</div>
+              </div>
+              <div style="background:var(--card); padding:15px 5px; border-radius:0.75rem; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                  <div style="font-size:1.5rem; font-weight:bold; color:var(--success);" id="dashAnswered">0</div>
+                  <div style="font-size:0.75rem; color:var(--secondary); font-weight:bold;">SOLVED</div>
+              </div>
+          </div>
+      </div>
+
+      <div class="card" style="background: rgba(59, 130, 246, 0.05); border: none;">
+          <h3 style="color:var(--primary-dark); margin-top: 0; margin-bottom: 5px;">⚡ Quick Review Note</h3>
+          <div id="randomNoteContent" class="note-display-home">Loading clean points...</div>
+          
+          <div style="margin-top: 15px;">
+              <input type="text" id="quickNoteInput" placeholder="Type a clean fact to remember...">
+              <button class="btn" onclick="saveQuickNote()">Save Point</button>
+          </div>
+      </div>
+
+      <div class="card" style="background: rgba(34, 197, 94, 0.05); border: none;">
+          <h4 style="margin-top: 0; margin-bottom: 8px; color: var(--success);">🔍 Instant MCQ Search</h4>
+          <div class="input-group" style="margin-bottom: 0;">
+              <input type="text" id="homeQuickSearchInput" placeholder="Type keyword (e.g. HOER)..." oninput="triggerHomeQuickSearch(this.value)">
+          </div>
+          <!-- Direct MCQ Results Rendering -->
+          <div id="homeQuickSearchResults"></div>
+      </div>
+
+      <div class="dynamic-banner" id="mcqFactBanner">
+        <span id="mcqFactText">Loading quick facts...</span>
+      </div>
+
+      <div class="dynamic-banner notes-banner" id="noteReviewBanner">
+        <span id="noteReviewText">Loading note snippets...</span>
+      </div>
+    </div>
+
+    <!-- IMAGES TAB -->
+    <div id="images" class="section">
+      <div class="card">
+          <h3>🖼️ Visual Cheat Sheets</h3>
+          <p style="font-size:0.9rem; color:var(--secondary); margin-bottom: 1rem;">Tap image to view fullscreen.</p>
+          
+          <div class="carousel-container" onclick="openImageModal()">
+            <img id="carouselImg" src="" alt="Cheat Sheet Image" class="carousel-img" style="display:none">
+            <div id="carouselPlaceholder">No images uploaded. Add in Settings.</div> 
+            <button class="carousel-ctrl c-prev" onclick="event.stopPropagation(); moveCarousel(-1);">&lt;</button>
+            <button class="carousel-ctrl c-next" onclick="event.stopPropagation(); moveCarousel(1);">&gt;</button>
+          </div>
+          
+          <div style="text-align: center; margin-top: 1rem;">
+            <p id="carouselCounter" style="margin:0; color:var(--secondary); font-weight:bold; font-size:1.1rem;">0 / 0</p>
+          </div>
+      </div>
+    </div>
+
+    <!-- SYLLABUS TAB -->
+    <div id="syllabus" class="section">
+      <div class="card">
+          <h3>📚 Syllabus Library</h3>
+          <p style="font-size:0.85rem; color:var(--secondary); margin-bottom:1rem;">LDCE syllabus trees and topic distribution.</p>
+          <div id="syllabusTreeContainer"></div>
+      </div>
+    </div>
+
+    <!-- BOOKMARKS TAB -->
+    <div id="bookmarks" class="section">
+      <div class="card">
+        <h3>⭐ Bookmarked MCQs</h3>
+        <p style="font-size:0.9rem; color:var(--secondary);">Questions flagged for review.</p>
+      </div>
+      <div id="bookmarkContainer"></div>
+    </div>
+
+    <!-- VIEW MCQ TAB -->
+    <div id="view" class="section">
+      <div class="card">
+        <h3>📖 Read & Learn Mode</h3>
+        <select id="viewTopicSelect" onchange="renderViewMode()">
+            <option value="">-- Select Topic --</option>
+        </select>
+      </div>
+      <div id="viewContainer"></div>
+    </div>
+
+    <!-- SEARCH TAB -->
+    <div id="search" class="section">
+      <div class="card">
+        <h3>🔍 Advanced Search</h3>
+        <div class="input-group">
+          <input type="text" id="globalSearchInput" placeholder="Keyword (e.g., Penalty)..." oninput="performGlobalSearch()">
+          <button class="btn" onclick="performGlobalSearch()">Search</button>
+        </div>
+      </div>
+      <div id="searchContainer"></div>
+    </div>
+
+    <!-- QUIZ TAB -->
+    <div id="quiz" class="section">
+      <div class="card">
+        <h3>✍️ Exam Simulator</h3>
+        <div class="input-group">
+            <label style="font-weight:bold; color:var(--secondary); font-size:0.85rem;">Select Quiz Mode</label>
+            <select id="quizModeSelect" onchange="toggleQuizSettings()">
+                <option value="topic">Topic-wise Practice</option>
+                <option value="mock30">Mock Exam: APO 30%</option>
+                <option value="mock70">Mock Exam: APO 70%</option>
+            </select>
+            
+            <select id="quizTopicSelect">
+                <option value="">-- Select Topic --</option>
+            </select>
+            
+            <label style="font-weight:bold; color:var(--secondary); font-size:0.85rem; margin-top:10px;">Answer Reveal Strategy</label>
+            <select id="quizFeedbackSelect">
+                <option value="instant">Instant Feedback (Practice)</option>
+                <option value="submit">On Submission (Real Exam)</option>
+            </select>
+            
+            <label style="font-weight:bold; color:var(--secondary); font-size:0.85rem; margin-top:10px;">Number of Questions</label>
+            <select id="quizSizeSelect">
+                <option value="10">10 Questions</option>
+                <option value="20">20 Questions</option>
+                <option value="50">50 Questions</option>
+                <option value="100">100 Questions</option>
+                <option value="110">110 Questions</option>
+                <option value="all">All Available</option>
+            </select>
+        </div>
+        <button class="btn" onclick="renderQuizMode()" style="margin-bottom:10px;">🚀 Start Test</button>
+        <button class="btn btn-secondary" onclick="toggleExamHistory()">📈 View Past Scores</button>
+      </div>
+      
+      <div id="examHistoryContainer" class="card" style="display:none;">
+          <h4 style="margin-top:0;">Past Attempts</h4>
+          <div id="examHistoryList"></div>
+      </div>
+
+      <div id="examResultContainer" class="card" style="display:none; text-align:center; background:rgba(34, 197, 94, 0.1); border:2px solid var(--success);"></div>
+      
+      <div id="quizTimerDisplay" style="text-align:center; display:none;"><span class="timer-badge" id="timerClock">⏱️ 00:00</span></div>
+      
+      <div id="quizContainer"></div>
+      
+      <div style="text-align:center; margin-top:20px; margin-bottom: 20px;">
+          <button id="submitExamBtn" class="btn" style="display:none; background:var(--success);" onclick="submitExam()">✅ Submit Exam</button>
+      </div>
+    </div>
+    
+    <!-- NOTES TAB -->
+    <div id="notes" class="section">
+      <div class="card">
+        <h3>📝 Study Notes & PDFs</h3>
+        <select id="savedNotesSelect" onchange="loadNoteView()">
+            <option value="">-- Select Note --</option>
+        </select>
+        <div id="noteDisplayArea" style="margin-top:15px"></div>
+      </div>
+    </div>
+
+    <!-- PAPERS TAB -->
+    <div id="papers" class="section">
+      <div class="card">
+        <h3>📄 Previous Years Papers</h3>
+        <div id="paperList" style="margin-top:15px"></div>
+      </div>
+      
+      <div id="paperViewer" class="card" style="display:none; padding: 0; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:var(--bg); border-bottom:1px solid var(--border);">
+          <h4 id="paperTitleViewer" style="margin:0; font-size:1rem;">Paper View</h4>
+          <button class="btn btn-danger btn-sm" onclick="document.getElementById('paperViewer').style.display='none'">✕ Close</button>
+        </div>
+        <div id="pdfRenderer" class="pdf-viewer-container" style="border-radius:0; height:75vh;"></div>
+      </div>
+    </div>
+
+    <!-- DATA MANAGEMENT HUB -->
+    <div id="backup" class="section">
+      <div class="card">
+        <h2 style="margin-top:0;">⚙️ App Settings & Data</h2>
+        <p style="color:var(--secondary); font-size:0.9rem;">Manage content, backups, and security.</p>
+        
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">🔒 Security PIN</h4>
+            <div class="input-group">
+                <input type="password" id="newAppPassword" placeholder="Enter new PIN...">
+                <button class="btn" onclick="saveAppPassword()">Update PIN</button>
+            </div>
+        </div>
+
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">📦 Backup & Restore</h4>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-secondary" onclick="backupAllData()">⬇️ Export Backup File</button>
+              <label class="btn btn-secondary" style="margin:0;">
+                ⬆️ Import Backup File
+                <input type="file" id="restoreInput" accept="application/json,.json" style="display:none" onchange="restoreAllData(event)">
+              </label>
+            </div>
+            <p id="backupStatus" style="font-size:0.8rem; color:var(--secondary); margin:10px 0 0 0; text-align:center;">Ready.</p>
+        </div>
+        
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">📥 Upload MCQs via Parser</h4>
+            <div class="input-group">
+              <select id="syllabusDropdownSelect">
+                <option value="">-- Auto-Route to Syllabus --</option>
+              </select>
+              <input id="manualCustomTopicInput" placeholder="Or create custom topic...">
+              
+              <label style="display: flex; align-items: center; gap: 10px; margin: 10px 0; background:var(--card); padding:10px; border-radius:8px; border:1px solid var(--border);">
+                  <input type="checkbox" id="isQuestionPaper" onchange="document.getElementById('paperNameContainer').style.display = this.checked ? 'block' : 'none'"> 
+                  <strong>Mark as Question Paper</strong>
+              </label>
+              <div id="paperNameContainer" style="display:none;">
+                  <input type="text" id="qpName" placeholder="Paper Name / Year...">
+              </div>
+
+              <input type="file" id="mcqExtractFile" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp,image/*,application/pdf" style="margin-top:10px;">
+              <button class="btn btn-secondary" onclick="extractMCQsFromFile()">1. Extract Text</button>
+              <button class="btn btn-secondary" onclick="formatPastedMCQs()">2. Auto-Format</button>
+              
+              <textarea id="addText" rows="6" placeholder="Extracted text appears here..." style="margin-top:10px;"></textarea>
+              
+              <button class="btn" onclick="parseAndDistributeMCQs()">3. Import to Library</button>
+              <button class="btn btn-secondary" onclick="appendMCQsToSelectedTopic()">Force Append to Selected Topic</button>
+            </div>
+        </div>
+
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">📝 Add PDF / Text Notes</h4>
+            <div class="input-group">
+              <input id="noteTopic" placeholder="Note Topic Name">
+              <textarea id="noteText" rows="3" placeholder="Bullet points..."></textarea>
+              <input type="file" id="notePdf" accept="application/pdf">
+              <button class="btn" onclick="saveNote()">Save Note</button>
+            </div>
+        </div>
+
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">📄 Upload Previous Paper</h4>
+            <div class="input-group">
+              <input id="paperName" placeholder="Paper Name/Year">
+              <input type="file" id="paperPdf" accept="application/pdf">
+              <button class="btn" onclick="savePaper()">Upload Paper PDF</button>
+            </div>
+        </div>
+
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">🖼️ Add Cheat Sheet Image</h4>
+            <input type="file" id="cheatInput" accept="image/*" multiple style="width: 100%; padding:10px; background:var(--card); border-radius:8px; border:1px solid var(--border);" onchange="handleCheatInput(event)">
+        </div>
+
+        <div style="background:var(--bg); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid var(--border);">
+            <h4 style="margin:0 0 10px 0; color:var(--primary);">📚 Custom Syllabus Branch</h4>
+            <div class="input-group">
+              <input id="newSyllabusCatName" placeholder="Main Category Name">
+              <textarea id="newSyllabusSubTopics" rows="2" placeholder="Subtopics (comma separated)"></textarea>
+              <button class="btn" onclick="addNewSyllabusCategory()">Add to Syllabus Tree</button>
+            </div>
+        </div>
+
+        <!-- DELETION CENTER -->
+        <div style="background:rgba(239, 68, 68, 0.05); padding:15px; border-radius:10px; border:1px solid var(--danger);">
+            <h3 style="color:var(--danger); margin: 0 0 15px 0;">🗑️ Deletion Center</h3>
+            
+            <h4 style="margin:0 0 5px 0; font-size:0.9rem;">Delete Entire Topic</h4>
+            <div class="input-group">
+              <select id="deleteTopicSelect">
+                  <option value="">-- Select MCQ Topic to Delete --</option>
+              </select>
+              <button class="btn btn-danger" onclick="promptDelete('topic')">Delete Topic</button>
+            </div>
+
+            <h4 style="margin:15px 0 5px 0; font-size:0.9rem;">Delete Specific Question</h4>
+            <div class="input-group">
+              <select id="deleteSpecificTopicSelect" onchange="populateSpecificMcqDropdown()">
+                  <option value="">-- Select Topic First --</option>
+              </select>
+              <select id="deleteSpecificMcqSelect">
+                  <option value="">-- Select Question --</option>
+              </select>
+              <button class="btn btn-danger" onclick="promptDelete('question')">Delete Question</button>
+            </div>
+            
+            <h4 style="margin:15px 0 5px 0; font-size:0.9rem;">Delete Note</h4>
+            <div class="input-group">
+              <select id="deleteNoteSelect">
+                  <option value="">-- Select Note Topic --</option>
+              </select>
+              <button class="btn btn-danger" onclick="promptDelete('note')">Delete Note</button>
+            </div>
+
+            <h4 style="margin:15px 0 5px 0; font-size:0.9rem;">Delete Images</h4>
+            <button class="btn btn-danger" onclick="promptDelete('all_images')">Wipe All Cheat Sheets</button>
+
+            <h4 style="margin:15px 0 5px 0; font-size:0.9rem;">Delete Papers</h4>
+            <div id="deletePaperList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div> <!-- End Container -->
+</main> <!-- End App Content -->
+
+<!-- BOTTOM NAVIGATION BAR -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home')" data-target="home">
+        <span class="icon">🏠</span>Home
+    </button>
+    <button class="nav-btn" onclick="switchTab('view')" data-target="view">
+        <span class="icon">📖</span>View
+    </button>
+    <button class="nav-btn" onclick="switchTab('quiz')" data-target="quiz">
+        <span class="icon">✍️</span>Quiz
+    </button>
+    <button class="nav-btn" onclick="toggleMobileMenu()">
+        <span class="icon">☰</span>More
+    </button>
+</nav>
+
+<!-- MOBILE MENU BOTTOM SHEET -->
+<div id="mobileMenuOverlay" class="mobile-menu-overlay" onclick="toggleMobileMenu()"></div>
+<div id="mobileMenu" class="mobile-menu">
+    <div class="menu-drag-handle"></div>
+    <h4 style="margin-top:0; color:var(--primary); text-align:center; margin-bottom:1rem;">App Menu</h4>
+    <div class="menu-grid">
+        <div class="menu-item" onclick="switchTab('syllabus'); toggleMobileMenu();">
+            <span class="icon">📚</span> Syllabus
+        </div>
+        <div class="menu-item" onclick="switchTab('bookmarks'); toggleMobileMenu();">
+            <span class="icon">⭐</span> Bookmarks
+        </div>
+        <div class="menu-item" onclick="switchTab('notes'); toggleMobileMenu();">
+            <span class="icon">📝</span> Notes
+        </div>
+        <div class="menu-item" onclick="switchTab('papers'); toggleMobileMenu();">
+            <span class="icon">📄</span> Papers
+        </div>
+        <div class="menu-item" onclick="switchTab('images'); toggleMobileMenu();">
+            <span class="icon">🖼️</span> Images
+        </div>
+        <div class="menu-item" onclick="switchTab('search'); toggleMobileMenu();">
+            <span class="icon">🔍</span> Search
+        </div>
+        <div class="menu-item" onclick="switchTab('backup'); toggleMobileMenu();" style="grid-column: span 2; background:var(--primary); color:white; border:none;">
+            <span class="icon">⚙️</span> Settings & Data
+        </div>
+    </div>
+</div>
+
+<script>
+// --- MASTER SYLLABUS TREE (APO + OTHERS) ---
+let APO_SYLLABUS_TREE = JSON.parse(localStorage.getItem("custom_syllabus_tree") || JSON.stringify({
+    "1. Role of Personnel Department & Statutory Framework": [
+        "1.1 Organization, objectives & functions of Personnel Dept",
+        "1.2 Human resources role, reforms & developments in IR",
+        "1.3 Indian Railways Act, Establishment Codes & Manuals"
+    ],
+    "2. Recruitment & Selection Framework": [
+        "2.1 Classification of Services & Categories",
+        "2.2 General qualifications, appointment rules & medical fitness",
+        "2.3 Safety, Non-safety & Essential Categories",
+        "2.4 Compassionate, Sports, Cultural, Scouts & Guides Quotas",
+        "2.5 Substitutes, Contractual & Casual Labour",
+        "2.6 RRBs & RRCs",
+        "2.7 Reservation in Recruitment"
+    ],
+    "3. General Conditions of Service": [
+        "3.1 Appointment, Seniority & Lien",
+        "3.2 Pay Fixation Rules, Structure & Bills",
+        "3.3 Allowances (Running Staff), Advances & Recoveries",
+        "3.4 Promotions (AVCS, ACP, MACP, DACP)",
+        "3.5 Selection, Suitability and Trade Tests",
+        "3.6 Sealed Cover, Next Below Rule & Refusal of Promotion",
+        "3.7 Transfers (Inter-Railway & Inter-Divisional)",
+        "3.8 Deputation Rules",
+        "3.9 Leave Rules, Joining Time & Encashment",
+        "3.10 Pass Rules & AILTC",
+        "3.11 Reservation Policy & Rosters (SC, ST, OBC, PwBD, EWS)",
+        "3.12 HOER & Overtime",
+        "3.13 PME & Medical Decategorisation"
+    ],
+    "4. Human Resources Management & Manpower Planning": [
+        "4.1 Earnings, Staff Expenditure & Operating Ratio",
+        "4.2 Manpower Planning, Sanctions & Scale-Check",
+        "4.3 Post Management (Supernumerary, Surrender, Creation)",
+        "4.4 Work-Study, Job Analysis & Bench-Marking",
+        "4.5 Duty Rosters, Link Diagrams & Crew Links",
+        "4.6 Training (Initial, Refresher, CTIs, Plan Head 65)",
+        "4.7 Apprentices Act & Training Modules",
+        "4.8 Performance Appraisal (APARs, SPARROW, Mission Karmayogi)"
+    ],
+    "5. Industrial Relations & Labour Laws": [
+        "5.1 Trade Unions, PNMs, Staff Councils & PREM",
+        "5.2 JCM, Labour Tribunals & Commissioner",
+        "5.3 Industrial Disputes Act & IR Code 2020",
+        "5.4 Factories Act, Workmen's Compensation Act",
+        "5.5 Minimum Wages, Payment of Wages & Contract Labour Acts",
+        "5.6 Prevention of Sexual Harassment at Workplace (POSH)"
+    ],
+    "6. Staff Welfare & Amenities": [
+        "6.1 Staff Grievances Redressal (NIVARAN, CPGRAMS)",
+        "6.2 Staff Benefit Fund (SBF) & Scholarships",
+        "6.3 Railway Schools, Institutes, Holiday Camps & Co-operatives",
+        "6.4 Quarters (Types, Allotment & Retention Rules)"
+    ],
+    "7. Discipline & Appeal Rules": [
+        "7.1 Railway Services (Conduct) Rules, 1966",
+        "7.2 Railway Servants (D&A) Rules, 1968 & Standard Forms"
+    ],
+    "8. Final Settlement & Retirement Benefits": [
+        "8.1 Retirement Rules, Types & Benefits",
+        "8.2 Old & New Pension Schemes (NPS, UPS) & Qualifying Service",
+        "8.3 Family Pension, Provident Fund, Commutation & Gratuity",
+        "8.4 Pension Adalats, ARPAN & RELHS"
+    ],
+    "9. IT Application Platforms & Digital Governance": [
+        "9.1 HRMS, IPAS, e-Office, SPARROW, LIMBS, UMID, GeM"
+    ],
+    "10. Legal Representations & Right to Information": [
+        "10.1 Service Law & Handling Legal Cases (CAT/Courts)",
+        "10.2 RTI & CIC Matters"
+    ],
+    "11. Official Language Policy": [
+        "11.1 Official Languages Act & Rules (Regions A, B, C)"
+    ],
+    "12. Financial Rules & Budget Management": [
+        "12.1 Financial Rules, Budget, Tenders, Working Expenses, Accounts"
+    ]
+}));
+
+function addNewSyllabusCategory() {
+    const catName = document.getElementById('newSyllabusCatName').value.trim();
+    const subTopicsRaw = document.getElementById('newSyllabusSubTopics').value.trim();
+    
+    if (!catName || !subTopicsRaw) {
+        return showToast("Please enter main category name and subtopics.");
+    }
+    
+    const subTopics = subTopicsRaw.split(',').map(s => s.trim()).filter(Boolean);
+    if (subTopics.length === 0) return showToast("Enter at least one valid subtopic.");
+    
+    APO_SYLLABUS_TREE[catName] = subTopics;
+    localStorage.setItem("custom_syllabus_tree", JSON.stringify(APO_SYLLABUS_TREE));
+    
+    document.getElementById('newSyllabusCatName').value = '';
+    document.getElementById('newSyllabusSubTopics').value = '';
+    
+    populateSyllabusDropdown();
+    renderSyllabusTree();
+    showToast(`New Syllabus Tree "${catName}" Appended Successfully!`);
+}
+
+// --- DEFAULT SEED DATA ---
+const DEFAULT_SEED_DATA = {
+  "app": "Srikanth Learning App",
+  "version": 1,
+  "localStorage": {
+    "mcq_data": JSON.stringify({
+      "7.2 Railway Servants (D&A) Rules, 1968 & Standard Forms": [
+        {"q":"Under which rule of RS(D&A) Rules 1968 is deemed suspension triggered upon arrest exceeding 48 hours?","o":["Rule 5(1)","Rule 5(2)","Rule 14(i)","Rule 20"],"a":1,"n":"Deemed suspension applies if detained in custody exceeding 48 hours."}
+      ]
+    }),
+    "txt_notes": JSON.stringify({
+      "Railway Rules Quick Points": "• LND Salary & Refund: Paid at half pay like LHAP; if employee resigns without earning back LHAP credit, leave salary is refundable."
+    })
+  }
+};
+
+// --- DB & STORAGE ---
+const dbName = "McqAppDB";
+let db;
+
+try {
+    const request = indexedDB.open(dbName, 1);
+    request.onupgradeneeded = e => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains("pdfs")) db.createObjectStore("pdfs", { keyPath: "id" });
+    };
+    request.onsuccess = e => { 
+      db = e.target.result; 
+      checkAppPassword();
+    };
+    request.onerror = e => {
+      console.warn("IndexedDB not available.");
+      checkAppPassword();
+    };
+} catch(e) {
+    console.warn("IndexedDB blocked.");
+    checkAppPassword(); 
+}
+
+
+function checkAppPassword() {
+    const savedPass = localStorage.getItem("app_password") || "1234";
+    const overlay = document.getElementById("passwordOverlay");
+    if (savedPass) {
+        overlay.style.display = "flex";
+    } else {
+        overlay.style.display = "none";
+        initAutoRestore();
+    }
+}
+
+function verifyAppPassword() {
+    const entered = document.getElementById("appPasswordInput").value;
+    const savedPass = localStorage.getItem("app_password") || "1234";
+    if (entered === savedPass) {
+        document.getElementById("passwordOverlay").style.display = "none";
+        initAutoRestore();
+        showToast("App Unlocked");
+    } else {
+        showToast("Incorrect PIN!");
+        document.getElementById("appPasswordInput").value = "";
+    }
+}
+
+function resetAppEmergency() {
+    if (confirm("Resetting app data will wipe everything and restore default settings. Continue?")) {
+        localStorage.clear();
+        clearAllFiles().then(() => location.reload()).catch(() => location.reload());
+    }
+}
+
+function saveAppPassword() {
+    const newPass = document.getElementById("newAppPassword").value.trim();
+    if (!newPass) return showToast("Enter a valid PIN");
+    localStorage.setItem("app_password", newPass);
+    document.getElementById("newAppPassword").value = "";
+    showToast("App PIN Updated Successfully!");
+}
+
+function initAutoRestore() {
+    try {
+        if (!localStorage.getItem("app_initialized")) {
+            localStorage.setItem("mcq_data", DEFAULT_SEED_DATA.localStorage.mcq_data);
+            localStorage.setItem("txt_notes", DEFAULT_SEED_DATA.localStorage.txt_notes);
+            localStorage.setItem("exam_history", "[]");
+            localStorage.setItem("bookmarks", "[]");
+            localStorage.setItem("app_initialized", "true");
+        }
+    } catch(e){}
+    
+    try { updateStats(); } catch(e){}
+    try { updateSelects(); } catch(e){}
+    try { updateDeleteSelects(); } catch(e){}
+    try { startHomeNoteRotation(); } catch(e){}
+    try { triggerInitialBanners(); } catch(e){}
+    try { renderExamHistory(); } catch(e){}
+    try { initTheme(); } catch(e){}
+    try { renderBookmarks(); } catch(e){}
+    try { renderDashboardMetrics(); } catch(e){}
+    try { renderSyllabusTree(); } catch(e){}
+    try { populateSyllabusDropdown(); } catch(e){}
+
+    if(db) {
+        try { loadSavedNotesList(); } catch(e){}
+        try { loadPaperList(); } catch(e){}
+        try { loadSavedCarouselImages(); } catch(e){}
+    }
+}
+
+function saveFile(id, blob, meta) {
+  return new Promise((resolve, reject) => {
+    if(!db) return reject("DB not available");
+    const transaction = db.transaction("pdfs", "readwrite");
+    const store = transaction.objectStore("pdfs");
+    const request = store.put({ id, blob, meta });
+    request.onsuccess = () => resolve(); request.onerror = (e) => reject(e);
+    transaction.oncomplete = () => showToast("Saved");
+  });
+}
+function getFile(id, cb) { 
+    if(!db) return cb(null);
+    try {
+        db.transaction("pdfs", "readonly").objectStore("pdfs").get(id).onsuccess = e => cb(e.target.result); 
+    } catch(e) { cb(null); }
+}
+function getKeys(cb) { 
+    if(!db) return cb([]);
+    try {
+        db.transaction("pdfs", "readonly").objectStore("pdfs").getAllKeys().onsuccess = e => cb(e.target.result); 
+    } catch(e) { cb([]); }
+}
+function getAllFiles() {
+  return new Promise((resolve, reject) => {
+    if(!db) return resolve([]);
+    const request = db.transaction("pdfs", "readonly").objectStore("pdfs").getAll();
+    request.onsuccess = e => resolve(e.target.result); request.onerror = e => reject(e);
+  });
+}
+function clearAllFiles() {
+  return new Promise((resolve, reject) => {
+    if(!db) return resolve();
+    const request = db.transaction("pdfs", "readwrite").objectStore("pdfs").clear();
+    request.onsuccess = () => resolve(); request.onerror = e => reject(e);
+  });
+}
+function getAllFilesByPrefix(prefix, cb) {
+  if(!db) return cb([]);
+  try {
+      const transaction = db.transaction("pdfs", "readonly");
+      const range = IDBKeyRange.bound(prefix, prefix + '\uffff', false, true);
+      transaction.objectStore("pdfs").getAll(range).onsuccess = (e) => cb(e.target.result);
+  } catch(e) { cb([]); }
+}
+function deleteFile(id) {
+    return new Promise((resolve, reject) => {
+        if(!db) return resolve();
+        const transaction = db.transaction("pdfs", "readwrite");
+        const request = transaction.objectStore("pdfs").delete(id);
+        request.onsuccess = () => resolve(); request.onerror = (e) => reject(e);
+    });
+}
+
+// --- THEME MANAGEMENT ---
+function initTheme() {
+    const isDark = localStorage.getItem("dark_mode") === "true";
+    if (isDark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("darkModeBtn").textContent = "☀️";
+    }
+}
+function toggleDarkMode() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("dark_mode", "false");
+        document.getElementById("darkModeBtn").textContent = "🌙";
+    } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("dark_mode", "true");
+        document.getElementById("darkModeBtn").textContent = "☀️";
+    }
+    showToast("Theme Updated");
+}
+
+// --- NAVIGATION ---
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const targetSec = document.getElementById(id);
+  if(targetSec) targetSec.classList.add('active');
+  
+  // Update bottom nav highlights
+  document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
+  const targetButton = document.querySelector(`.bottom-nav button[data-target="${id}"]`);
+  if(targetButton) targetButton.classList.add('active');
+  
+  // Hide menu if open
+  const menu = document.getElementById('mobileMenu');
+  const overlay = document.getElementById('mobileMenuOverlay');
+  if(menu && overlay) {
+      menu.classList.remove('show');
+      overlay.classList.remove('show');
+  }
+  
+  // Run specific tab functions
+  if(id === 'backup') updateDeleteSelects(); 
+  if(id === 'bookmarks') renderBookmarks();
+  if(id === 'syllabus') renderSyllabusTree();
+  if(id === 'home') { renderDashboardMetrics(); renderSyllabusTree(); }
+  
+  // Scroll to top of content
+  document.querySelector('.app-content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('mobileMenuOverlay');
+    menu.classList.toggle('show');
+    overlay.classList.toggle('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg.replace(/\n/g, '<br>'); 
+  t.classList.add('show'); 
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function setBackupStatus(msg) { const el = document.getElementById('backupStatus'); if (el) el.textContent = msg; }
+function blobToDataUrl(blob) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); }); }
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(','); const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+  const binary = atob(parts[1]); const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+function getBackupFileName() { return `srikanth-learning-app-backup-${new Date().toISOString().slice(0, 10)}.json`; }
+async function createBackupData() {
+  const files = await getAllFiles();
+  const backup = { 
+    app: "Srikanth Learning App", 
+    version: 1, 
+    exportedAt: new Date().toISOString(), 
+    localStorage: { 
+      mcq_data: localStorage.getItem("mcq_data") || "{}", 
+      txt_notes: localStorage.getItem("txt_notes") || "{}" , 
+      exam_history: localStorage.getItem("exam_history") || "[]",
+      bookmarks: localStorage.getItem("bookmarks") || "[]",
+      answered_questions: localStorage.getItem("answered_questions") || "[]",
+      app_password: localStorage.getItem("app_password") || "1234",
+      custom_syllabus_tree: localStorage.getItem("custom_syllabus_tree") || ""
+    }, 
+    indexedDbFiles: [] 
+  };
+  for (const item of files) backup.indexedDbFiles.push({ id: item.id, meta: item.meta || {}, dataUrl: await blobToDataUrl(item.blob) });
+  return { backup, filesCount: files.length };
+}
+function downloadBackupJson(jsonText) {
+  const backupBlob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(backupBlob); const a = document.createElement("a");
+  a.href = url; a.download = getBackupFileName(); a.style.display = "none";
+  document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+async function backupAllData() {
+  try {
+    setBackupStatus("Preparing backup..."); const result = await createBackupData();
+    downloadBackupJson(JSON.stringify(result.backup, null, 2)); setBackupStatus("Backup downloaded."); showToast("Backup Started");
+  } catch (err) { setBackupStatus("Backup failed."); showToast("Error"); }
+}
+
+async function restoreAllData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  setBackupStatus("Reading dataset file...");
+  
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+        const fileText = e.target.result;
+        let backup = JSON.parse(fileText);
+
+        let mcqObj = {};
+        let notesObj = {};
+        let examHistObj = "[]";
+        let bookmarksObj = "[]";
+        let answeredObj = "[]";
+        let appPass = "1234";
+        let custTree = "";
+
+        if (backup.localStorage) {
+            if (backup.localStorage.mcq_data) mcqObj = typeof backup.localStorage.mcq_data === 'string' ? JSON.parse(backup.localStorage.mcq_data) : backup.localStorage.mcq_data;
+            if (backup.localStorage.txt_notes) notesObj = typeof backup.localStorage.txt_notes === 'string' ? JSON.parse(backup.localStorage.txt_notes) : backup.localStorage.txt_notes;
+            if (backup.localStorage.exam_history) examHistObj = typeof backup.localStorage.exam_history === 'string' ? backup.localStorage.exam_history : JSON.stringify(backup.localStorage.exam_history);
+            if (backup.localStorage.bookmarks) bookmarksObj = typeof backup.localStorage.bookmarks === 'string' ? backup.localStorage.bookmarks : JSON.stringify(backup.localStorage.bookmarks);
+            if (backup.localStorage.answered_questions) answeredObj = typeof backup.localStorage.answered_questions === 'string' ? backup.localStorage.answered_questions : JSON.stringify(backup.localStorage.answered_questions);
+            if (backup.localStorage.app_password) appPass = backup.localStorage.app_password;
+            if (backup.localStorage.custom_syllabus_tree) custTree = backup.localStorage.custom_syllabus_tree;
+        } else {
+            mcqObj = backup;
+        }
+
+        localStorage.setItem("mcq_data", JSON.stringify(mcqObj));
+        localStorage.setItem("txt_notes", JSON.stringify(notesObj));
+        localStorage.setItem("exam_history", examHistObj);
+        localStorage.setItem("bookmarks", bookmarksObj);
+        localStorage.setItem("answered_questions", answeredObj);
+        localStorage.setItem("app_password", appPass);
+        if(custTree) localStorage.setItem("custom_syllabus_tree", custTree);
+        
+        await clearAllFiles();
+        if (backup.indexedDbFiles && Array.isArray(backup.indexedDbFiles)) {
+            for (const item of backup.indexedDbFiles) { 
+                if (item && item.id && item.dataUrl) {
+                    await saveFile(item.id, dataUrlToBlob(item.dataUrl), item.meta || {}); 
+                }
+            }
+        }
+        
+        setBackupStatus("Restored successfully! Reloading app...");
+        showToast("All Data Imported Successfully!");
+        setTimeout(() => location.reload(), 1200);
+    } catch (err) { 
+        setBackupStatus("Restore failed: " + err.message); 
+        showToast("Import Error"); 
+    }
+  };
+  reader.readAsText(file);
+}
+
+function shuffleArray(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } }
+
+function cleanAndFormatNoteText(rawText) {
+    if (!rawText) return "";
+    const lines = rawText.split('\n');
+    const formattedLines = lines.map(line => {
+        let trimmed = line.trim();
+        trimmed = trimmed.replace(/^(\#{1,6}\s*|\d+[\.\-\)]\s*|[\-\*\•]\s*|\*\*|\*)/g, '');
+        trimmed = trimmed.replace(/\*\*/g, '').replace(/\*/g, '');
+        trimmed = trimmed.trim();
+        if (trimmed.length === 0) return "";
+        return `• ${trimmed}`;
+    }).filter(Boolean);
+    return formattedLines.join('\n');
+}
+
+// --- DASHBOARD METRICS & SYLLABUS TREE ---
+function getAnsweredQuestions() { 
+    try {
+        let data = JSON.parse(localStorage.getItem("answered_questions"));
+        return Array.isArray(data) ? data : [];
+    } catch(e) { return []; }
+}
+function markQuestionAnswered(topic, qIndex) {
+    let answered = getAnsweredQuestions();
+    const exists = answered.some(a => a.topic === topic && a.qIndex === qIndex);
+    if (!exists) {
+        answered.push({ topic, qIndex });
+        localStorage.setItem("answered_questions", JSON.stringify(answered));
+        renderDashboardMetrics();
+    }
+}
+
+function renderDashboardMetrics() {
+    try {
+        const allData = getMCQs();
+        const answered = getAnsweredQuestions();
+        
+        let totalSubtopics = 0;
+        let coveredSubtopics = new Set();
+        
+        Object.values(APO_SYLLABUS_TREE).forEach(subList => {
+            subList.forEach(sub => {
+                totalSubtopics++;
+                if (allData[sub] && allData[sub].length > 0) {
+                    coveredSubtopics.add(sub);
+                }
+            });
+        });
+        
+        Object.keys(allData).forEach(t => {
+            if (allData[t].length > 0) coveredSubtopics.add(t);
+        });
+
+        const coveredCount = coveredSubtopics.size;
+        const untouchedCount = Math.max(0, totalSubtopics - coveredCount);
+        const answeredCount = answered.length;
+
+        const elCovered = document.getElementById('dashCovered');
+        const elUntouched = document.getElementById('dashUntouched');
+        const elAnswered = document.getElementById('dashAnswered');
+
+        if(elCovered) elCovered.textContent = coveredCount;
+        if(elUntouched) elUntouched.textContent = untouchedCount;
+        if(elAnswered) elAnswered.textContent = answeredCount;
+    } catch(e) {}
+}
+
+function renderSyllabusTree() {
+    try {
+        const container = document.getElementById('syllabusTreeContainer');
+        if(!container) return;
+        container.innerHTML = '';
+        const allData = getMCQs();
+
+        Object.entries(APO_SYLLABUS_TREE).forEach(([mainCat, subList]) => {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'syllabus-category';
+            
+            let subHtml = '';
+            subList.forEach(sub => {
+                const count = (allData[sub] || []).length;
+                const badgeColor = count > 0 ? 'var(--success)' : 'var(--secondary)';
+                subHtml += `
+                    <div class="syllabus-sub-item">
+                        <span>📁 ${sub}</span>
+                        <span style="font-weight:bold; color:${badgeColor};">${count} MCQs</span>
+                    </div>
+                `;
+            });
+
+            catDiv.innerHTML = `
+                <div class="syllabus-cat-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'flex' : 'none'">
+                    <span>📂 ${mainCat}</span>
+                    <span>▼</span>
+                </div>
+                <div class="syllabus-sub-list" style="display:none;">
+                    ${subHtml}
+                </div>
+            `;
+            container.appendChild(catDiv);
+        });
+    } catch(e) {}
+}
+
+function populateSyllabusDropdown() {
+    try {
+        const sel = document.getElementById('syllabusDropdownSelect');
+        if(!sel) return;
+        
+        let allSyllabusTopics = new Set();
+        Object.values(APO_SYLLABUS_TREE).forEach(subList => {
+            subList.forEach(sub => allSyllabusTopics.add(sub));
+        });
+        Object.keys(getMCQs()).forEach(t => allSyllabusTopics.add(t));
+
+        sel.innerHTML = '<option value="">-- Choose Syllabus Topic (Auto-Distribute if empty) --</option>';
+        
+        Object.entries(APO_SYLLABUS_TREE).forEach(([mainCat, subList]) => {
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = mainCat;
+            subList.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = sub;
+                optgroup.appendChild(opt);
+                allSyllabusTopics.delete(sub);
+            });
+            sel.appendChild(optgroup);
+        });
+
+        if (allSyllabusTopics.size > 0) {
+            const customGroup = document.createElement('optgroup');
+            customGroup.label = "Custom / Other Topics Added";
+            allSyllabusTopics.forEach(top => {
+                const opt = document.createElement('option');
+                opt.value = top;
+                opt.textContent = top;
+                customGroup.appendChild(opt);
+            });
+            sel.appendChild(customGroup);
+        }
+    } catch(e) {}
+}
+
+// --- GLOBAL SEARCH ---
+function performGlobalSearch() {
+    const query = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+    const container = document.getElementById('searchContainer');
+    if(!container) return;
+    container.innerHTML = '';
+    if (!query) return;
+
+    const allData = getMCQs();
+    let resultsCount = 0;
+
+    Object.keys(allData).forEach(topic => {
+        allData[topic].forEach((item, idx) => {
+            const matchQ = item.q && item.q.toLowerCase().includes(query);
+            const matchOpts = item.o && item.o.some(o => o.toLowerCase().includes(query));
+            const matchNote = item.n && item.n.toLowerCase().includes(query);
+
+            if (matchQ || matchOpts || matchNote) {
+                resultsCount++;
+                const bookmarks = getBookmarks();
+                const isBookmarked = bookmarks.some(b => b.topic === topic && b.qIndex === idx);
+                
+                const el = document.createElement('div'); el.className = 'mcq-card';
+                let optsHtml = ''; 
+                if (item.o) {
+                    item.o.forEach((opt, i) => { 
+                        const isAns = (i === item.a); 
+                        optsHtml += `<div class="mcq-opt ${isAns ? 'correct' : ''}">${String.fromCharCode(65+i)}) ${opt}</div>`; 
+                    });
+                }
+                
+                el.innerHTML = `
+                    <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${topic.replace(/'/g, "\\'")}', ${idx}); performGlobalSearch();">★</button>
+                    <div style="font-size:0.8rem; color:var(--primary); font-weight:bold; margin-bottom:5px;">Topic: ${topic}</div>
+                    <div class="mcq-q"><strong>Q. ${item.q}</strong></div>
+                    ${optsHtml}
+                    ${item.n ? `<div class="note-box">Note: ${item.n}</div>` : ''}
+                `;
+                container.appendChild(el);
+            }
+        });
+    });
+
+    if (resultsCount === 0) {
+        container.innerHTML = `<p style="color:var(--secondary); grid-column: span 2;">No matching questions found.</p>`;
+    }
+}
+
+function triggerHomeQuickSearch(query) {
+    const container = document.getElementById('homeQuickSearchResults');
+    if(!container) return;
+    container.innerHTML = '';
+    query = query.trim().toLowerCase();
+    if (!query) return;
+
+    const allData = getMCQs();
+    let resultsCount = 0;
+
+    Object.keys(allData).forEach(topic => {
+        allData[topic].forEach((item, idx) => {
+            const matchQ = item.q && item.q.toLowerCase().includes(query);
+            const matchOpts = item.o && item.o.some(o => o.toLowerCase().includes(query));
+            const matchNote = item.n && item.n.toLowerCase().includes(query);
+
+            if (matchQ || matchOpts || matchNote) {
+                resultsCount++;
+                const bookmarks = getBookmarks();
+                const isBookmarked = bookmarks.some(b => b.topic === topic && b.qIndex === idx);
+                
+                const el = document.createElement('div'); el.className = 'mcq-card';
+                let optsHtml = ''; 
+                if (item.o) {
+                    item.o.forEach((opt, i) => { 
+                        const isAns = (i === item.a); 
+                        optsHtml += `<div class="mcq-opt ${isAns ? 'correct' : ''}">${String.fromCharCode(65+i)}) ${opt}</div>`; 
+                    });
+                }
+                
+                el.innerHTML = `
+                    <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${topic.replace(/'/g, "\\'")}', ${idx}); triggerHomeQuickSearch('${query.replace(/'/g, "\\'")}');">★</button>
+                    <div style="font-size:0.8rem; color:var(--primary); font-weight:bold; margin-bottom:5px;">Topic: ${topic}</div>
+                    <div class="mcq-q"><strong>Q. ${item.q}</strong></div>
+                    ${optsHtml}
+                    ${item.n ? `<div class="note-box">Note: ${item.n}</div>` : ''}
+                `;
+                container.appendChild(el);
+            }
+        });
+    });
+
+    if (resultsCount === 0) {
+        container.innerHTML = `<p style="color:var(--secondary); grid-column: span 2;">No matching questions found.</p>`;
+    }
+}
+
+// --- BOOKMARKS ---
+function getBookmarks() { 
+    try {
+        let data = JSON.parse(localStorage.getItem("bookmarks"));
+        return Array.isArray(data) ? data : [];
+    } catch(e) { return []; }
+}
+function toggleBookmark(topic, qIndex) {
+    let bookmarks = getBookmarks();
+    const index = bookmarks.findIndex(b => b.topic === topic && b.qIndex === qIndex);
+    if (index > -1) {
+        bookmarks.splice(index, 1);
+        showToast("Bookmark Removed");
+    } else {
+        bookmarks.push({ topic, qIndex });
+        showToast("Question Bookmarked!");
+    }
+    localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+    renderBookmarks();
+}
+function renderBookmarks() {
+    const container = document.getElementById('bookmarkContainer');
+    if(!container) return;
+    container.innerHTML = '';
+    const bookmarks = getBookmarks();
+    const allData = getMCQs();
+
+    if (bookmarks.length === 0) {
+        container.innerHTML = `<p style="color:var(--secondary); grid-column: span 2; text-align:center;">No bookmarks added yet. Click the star icon on any question to save it here.</p>`;
+        return;
+    }
+
+    bookmarks.forEach(b => {
+        const topicQs = allData[b.topic];
+        if (!topicQs || !topicQs[b.qIndex]) return;
+        const item = topicQs[b.qIndex];
+        
+        const el = document.createElement('div'); el.className = 'mcq-card';
+        let optsHtml = ''; 
+        if (item.o) {
+            item.o.forEach((opt, i) => { 
+                const isAns = (i === item.a); 
+                optsHtml += `<div class="mcq-opt ${isAns ? 'correct' : ''}">${String.fromCharCode(65+i)}) ${opt}</div>`; 
+            });
+        }
+        
+        el.innerHTML = `
+            <button class="bookmark-btn bookmarked" onclick="toggleBookmark('${b.topic.replace(/'/g, "\\'")}', ${b.qIndex})">★</button>
+            <div style="font-size:0.8rem; color:var(--primary); font-weight:bold; margin-bottom:5px;">Topic: ${b.topic}</div>
+            <div class="mcq-q"><strong>Q. ${item.q}</strong></div>
+            ${optsHtml}
+            ${item.n ? `<div class="note-box">Note: ${item.n}</div>` : ''}
+        `;
+        container.appendChild(el);
+    });
+}
+
+// --- HOME PAGE BANNERS ---
+function getTextNotes() { 
+    try {
+        let d = JSON.parse(localStorage.getItem("txt_notes"));
+        return d && typeof d === 'object' ? d : {};
+    } catch(e) { return {}; }
+}
+function updateStats() {
+    try {
+        const data = getMCQs(); const keys = Object.keys(data); 
+        const st = document.getElementById('statTopics');
+        if(st) st.textContent = keys.length;
+        let count = 0; keys.forEach(k => count += data[k].length); 
+        const sq = document.getElementById('statQuestions');
+        if(sq) sq.textContent = count;
+    } catch(e) {}
+}
+
+function saveQuickNote() {
+    const text = document.getElementById('quickNoteInput').value.trim();
+    if (!text) return showToast("Enter a note first");
+    
+    let notes = getTextNotes();
+    const topic = "Quick Facts"; 
+    const cleanedText = cleanAndFormatNoteText(text);
+    
+    if (notes[topic]) {
+        notes[topic] += "\n" + cleanedText;
+    } else {
+        notes[topic] = cleanedText;
+    }
+    
+    localStorage.setItem("txt_notes", JSON.stringify(notes));
+    document.getElementById('quickNoteInput').value = '';
+    
+    showToast("Quick Point Saved!");
+    updateDeleteSelects();
+    renderHomeNote();
+}
+
+let currentTopicKeys = [];
+let currentTopicIndex = 0;
+let homeNoteInterval;
+
+function renderHomeNote() {
+    try {
+        const notes = getTextNotes();
+        currentTopicKeys = Object.keys(notes);
+        const display = document.getElementById('randomNoteContent');
+        if(!display) return;
+        if (currentTopicKeys.length === 0) {
+            display.innerHTML = "No clean points saved yet. Add some in the Data Management tab!"; return;
+        }
+        
+        if (currentTopicIndex >= currentTopicKeys.length) currentTopicIndex = 0;
+        const topic = currentTopicKeys[currentTopicIndex];
+        const text = notes[topic];
+        
+        let points = text.split('\n').map(s => s.trim()).filter(s => s.length > 3);
+        shuffleArray(points);
+        const selectedPoints = points.slice(0, 3);
+        
+        let html = `<span style="color: #d97706; font-size:1rem; font-weight:bold;">Topic: ${topic}</span><hr style="margin:5px 0 10px; border:0; border-top:1px dashed #f59e0b">`;
+        if(selectedPoints.length > 0) {
+            selectedPoints.forEach(p => { 
+                const cleanP = cleanAndFormatNoteText(p);
+                if(cleanP) html += `<span class="note-point">${cleanP}</span>`; 
+            });
+        } else {
+            html += `<span class="note-point">• ${text.substring(0, 200)}...</span>`;
+        }
+        display.innerHTML = html;
+        currentTopicIndex++;
+    } catch(e){}
+}
+
+function startHomeNoteRotation() {
+    renderHomeNote();
+    clearInterval(homeNoteInterval);
+    homeNoteInterval = setInterval(renderHomeNote, 15000);
+}
+
+let noteSnippetsCache = [];
+function updateMcqFact() {
+    try {
+        const data = getMCQs(); const topics = Object.keys(data); const el = document.getElementById('mcqFactText');
+        if (!el || topics.length === 0) {
+            if(el) el.innerHTML = "Add MCQs to see quick facts here.";
+            return;
+        }
+        const topicQs = data[topics[Math.floor(Math.random() * topics.length)]];
+        if(topicQs && topicQs.length > 0) {
+            const randomQ = topicQs[Math.floor(Math.random() * topicQs.length)];
+            if (randomQ && randomQ.a >= 0 && randomQ.o && randomQ.o[randomQ.a]) {
+                el.innerHTML = `💡 <strong>Review Fact:</strong> ${randomQ.q} <br><span style="color:var(--primary-dark); display:inline-block; margin-top:5px;">➔ ${randomQ.o[randomQ.a]}</span>`;
+            }
+        }
+    } catch(e){}
+}
+function updateNoteSnippet() {
+    try {
+        const el = document.getElementById('noteReviewText'); if (!el) return;
+        if (noteSnippetsCache.length === 0) {
+            Object.values(getTextNotes()).forEach(text => {
+                const parts = text.split('\n').map(s => s.trim()).filter(s => s.length > 5);
+                noteSnippetsCache = noteSnippetsCache.concat(parts);
+            });
+        }
+        if (noteSnippetsCache.length > 0) {
+            const snippet = noteSnippetsCache[Math.floor(Math.random() * noteSnippetsCache.length)];
+            const cleanSnippet = cleanAndFormatNoteText(snippet);
+            el.innerHTML = `📚 <strong>Note Point:</strong> ${cleanSnippet}`;
+        } else {
+            el.innerHTML = "Upload text notes to see dynamic review snippets here.";
+        }
+    } catch(e){}
+}
+function triggerInitialBanners() {
+    updateMcqFact(); updateNoteSnippet();
+    setInterval(updateMcqFact, 10000);
+    setInterval(updateNoteSnippet, 25000);
+}
+
+// --- CAROUSEL & FULLSCREEN IMAGE MODAL ---
+let cheatImages = []; let cheatIdx = 0;
+function loadSavedCarouselImages() {
+    getAllFilesByPrefix("carousel_", (results) => {
+        cheatImages.forEach(img => { if(img.url.startsWith('blob:')) URL.revokeObjectURL(img.url); });
+        cheatImages = results.map(item => {
+            let url = item.blob;
+            if (typeof url !== 'string') {
+                if (!(url instanceof Blob)) url = new Blob([url], {type: item.meta?.type || 'image/jpeg'});
+                url = URL.createObjectURL(url);
+            }
+            return { url: url, id: item.id };
+        });
+        cheatIdx = 0; updateCarousel();
+    });
+}
+
+function handleCheatInput(e) {
+  const files = Array.from(e.target.files); if (files.length === 0) return;
+  let filesProcessed = 0;
+  
+  files.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+        const id = `carousel_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const dataUrl = event.target.result; 
+        
+        await saveFile(id, dataUrl, {name: f.name, type: 'base64'});
+        cheatImages.push({ url: dataUrl, id: id });
+        
+        filesProcessed++;
+        if (filesProcessed === files.length) { 
+            document.getElementById('cheatInput').value = ''; 
+            cheatIdx = cheatImages.length - 1; 
+            updateCarousel(); 
+            showToast("Images Added Successfully"); 
+        }
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function openImageModal() {
+    if (cheatImages.length === 0) return;
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const downloadBtn = document.getElementById('downloadModalBtn');
+    
+    modal.style.display = 'flex';
+    modalImg.src = cheatImages[cheatIdx].url;
+    downloadBtn.href = cheatImages[cheatIdx].url;
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = 'none';
+}
+
+function requestDeleteModalImage() {
+    promptDelete('modal_image');
+}
+
+async function clearCarouselImagesConfirmed() {
+    if (cheatImages.length === 0) { showToast("No images to clear."); return; }
+    for (const img of cheatImages) await deleteFile(img.id);
+    cheatImages.forEach(img => { if(img.url.startsWith('blob:')) URL.revokeObjectURL(img.url); });
+    cheatImages = []; cheatIdx = 0; updateCarousel(); showToast("All Images Deleted");
+}
+function moveCarousel(dir) { if (cheatImages.length <= 1) return; cheatIdx = (cheatIdx + dir + cheatImages.length) % cheatImages.length; updateCarousel(); }
+function updateCarousel() {
+  const imgEl = document.getElementById('carouselImg'); const placeholderEl = document.getElementById('carouselPlaceholder'); const counterEl = document.getElementById('carouselCounter');
+  if(!imgEl) return;
+  if (cheatImages.length > 0) {
+      imgEl.src = cheatImages[cheatIdx].url; imgEl.style.display = 'block'; placeholderEl.style.display = 'none'; 
+      counterEl.textContent = `${cheatIdx + 1} / ${cheatImages.length} Saved Images (Click to view fullscreen)`;
+  } else {
+      imgEl.src = ""; imgEl.style.display = 'none'; placeholderEl.style.display = 'block'; counterEl.textContent = `0 / 0`;
+  }
+}
+
+// --- PDF & ADVANCED MCQS PARSER ---
+function renderPDF(blob, containerId) {
+  const container = document.getElementById(containerId); container.innerHTML = '<div style="color:white; padding-top:20px;">Loading PDF...</div>';
+  pdfjsLib.getDocument({url: URL.createObjectURL(blob)}).promise.then(pdf => {
+    container.innerHTML = '';
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      pdf.getPage(pageNum).then(page => {
+        const viewport = page.getViewport({scale: 1.2}); const canvas = document.createElement('canvas'); canvas.className = 'pdf-page-canvas';
+        canvas.height = viewport.height; canvas.width = viewport.width; container.appendChild(canvas);
+        page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport });
+      });
+    }
+  }).catch(err => { container.innerHTML = '<div style="color:#ffcccc">Error rendering PDF.</div>'; });
+}
+function setExtractStatus(msg) { const el = document.getElementById('extractStatus'); if (el) el.textContent = msg; }
+
+function normalizeExtractedMCQText(text) {
+  let raw = (text || '').replace(/\r/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+  
+  raw = raw.replace(/\s+(Q\s*(?:\.?\s*no\.?)?\s*\d+\s*[\).:]?|(?:\b|^|\n)\(?\d+\)?\s*[\).:]\s+)/gi, '\n\n$1');
+  raw = raw.replace(/\s+((?:\b[a-zA-Z0-9]\b|\(?[a-zA-Z0-9]\)?)\s*[\).:]\s+)/gi, '\n$1');
+  raw = raw.replace(/\s+((?:Ans|Answer|ANSWER)\s*[:.-]?\s*[A-Za-z0-9]\b)/gi, '\n$1');
+  raw = raw.replace(/\s+((?:Note|Explanation)\s*[:.-]\s*)/gi, '\n$1');
+
+  const lines = raw.split('\n').map(line => line.trim()).filter(Boolean);
+  const questions = []; let current = null; let lastField = '';
+
+  function finishCurrent() {
+    if (!current) return;
+    current.q = current.q.replace(/\s+/g, ' ').trim(); 
+    if (current.o) current.o = current.o.map(opt => (opt || '').replace(/\s+/g, ' ').trim()); 
+    current.n = (current.n || '').replace(/\s+/g, ' ').trim();
+    
+    const usableOptions = current.o ? current.o.filter(Boolean) : [];
+    if (current.q && usableOptions.length >= 2) { 
+        current.o = usableOptions; 
+        questions.push(current); 
+    }
+  }
+
+  const qStartRegex = /^(?:Q\s*)?(?:\.?\s*no\.?)?\s*\(?(\d+)\)?\s*[\).:]?\s*(.+)?$/i;
+  const optMatchRegex = /^(?:\(?([a-zA-Z0-9])\)?)\s*[\).:]\s*(.+)$/;
+  const ansMatchRegex = /^(?:Ans|Answer|ANSWER)\s*[:.-]?\s*([a-zA-Z0-9])\b/i;
+  const noteMatchRegex = /^(?:Note|Explanation)\s*[:.-]\s*(.+)$/i;
+
+  for (const originalLine of lines) {
+    let line = originalLine.replace(/^[-*•]+\s*/, '').replace(/^Question\s*/i, 'Q').trim();
+    if (/^(page\s*)?\d+\s*(of\s*\d+)?$/i.test(line) || /^(header|footer|copyright|downloaded from|www\.|https?:\/\/)/i.test(line)) continue;
+    
+    const qMatch = line.match(qStartRegex);
+    if (qMatch) { finishCurrent(); current = { q: (qMatch[2] || '').trim(), o: [], a: -1, n: '' }; lastField = 'q'; continue; }
+    
+    if (!current) {
+         current = { q: line, o: [], a: -1, n: '' }; lastField = 'q'; continue;
+    }
+    
+    const optMatch = line.match(optMatchRegex);
+    if (optMatch) { 
+        let token = optMatch[1];
+        let idx = -1;
+        if (/^[a-zA-Z]$/.test(token)) {
+            idx = token.toUpperCase().charCodeAt(0) - 65;
+        } else if (/^\d+$/.test(token)) {
+            idx = parseInt(token) - 1;
+        }
+        if (idx >= 0) {
+            current.o[idx] = optMatch[2].trim(); 
+            lastField = `o${idx}`; 
+            continue; 
+        }
+    }
+    
+    const ansMatch = line.match(ansMatchRegex);
+    if (ansMatch) {
+      let ansToken = ansMatch[1];
+      if (/^[a-zA-Z]$/.test(ansToken)) {
+          current.a = ansToken.toUpperCase().charCodeAt(0) - 65;
+      } else if (/^\d+$/.test(ansToken)) {
+          current.a = parseInt(ansToken) - 1;
+      }
+      lastField = 'a';
+      continue;
+    }
+    
+    const noteMatch = line.match(noteMatchRegex);
+    if (noteMatch) { current.n = noteMatch[1].trim(); lastField = 'n'; continue; }
+    
+    if (lastField === 'q') current.q += ' ' + line;
+    else if (lastField && lastField.startsWith('o')) { const idx = Number(lastField.slice(1)); current.o[idx] = `${current.o[idx] || ''} ${line}`.trim(); }
+    else if (lastField === 'n') current.n += ' ' + line;
+  }
+  finishCurrent();
+  
+  return questions.map((q, index) => {
+    const parts = [`Q${index + 1}. ${q.q}`, ''];
+    if (q.o) {
+        q.o.forEach((opt, optIndex) => { parts.push(`${String.fromCharCode(65 + optIndex)}) ${opt}`); });
+    }
+    if (q.a >= 0 && q.a < 26) parts.push(`Ans: ${String.fromCharCode(65 + q.a)}`); 
+    if (q.n) parts.push(`Note: ${q.n}`);
+    return parts.join('\n');
+  }).join('\n\n');
+}
+
+async function extractTextFromPdfFile(file) {
+  const buffer = await file.arrayBuffer(); const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i); const content = await page.getTextContent(); const rows = [];
+    content.items.forEach(item => {
+      const y = Math.round(item.transform[5]); let row = rows.find(r => Math.abs(r.y - y) <= 3);
+      if (!row) { row = { y, items: [] }; rows.push(row); }
+      row.items.push({ x: item.transform[4], text: item.str });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    pages.push(rows.map(row => row.items.sort((a, b) => a.x - b.x).map(item => item.text).join(' ')).join('\n'));
+  }
+  return pages.join('\n\n');
+}
+async function extractTextFromWordFile(file) {
+  if (!window.mammoth) throw new Error('Loading...');
+  const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() }); return result.value || '';
+}
+async function extractTextFromImageFile(file) {
+  if (!window.Tesseract) throw new Error('Loading...');
+  const result = await Tesseract.recognize(file, 'eng', { logger: progress => { if (progress.status) setExtractStatus(`OCR ${progress.status} ${Math.round((progress.progress || 0) * 100)}%`); } });
+  return result.data.text || '';
+}
+async function extractMCQsFromFile() {
+  const input = document.getElementById('mcqExtractFile'); const file = input.files[0];
+  if (!file) return showToast('Choose file first.');
+  try {
+    setExtractStatus(`Reading ${file.name}...`); const name = file.name.toLowerCase(); const type = file.type || ''; let text = '';
+    if (type === 'application/pdf' || name.endsWith('.pdf')) text = await extractTextFromPdfFile(file);
+    else if (name.endsWith('.docx')) text = await extractTextFromWordFile(file);
+    else if (type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(name)) text = await extractTextFromImageFile(file);
+    else text = await file.text();
+    text = normalizeExtractedMCQText(text);
+    if (!text) throw new Error('No readable text.');
+    document.getElementById('addText').value = text;
+    setExtractStatus(`Extracted text. Review, then click Parse & Distribute.`); showToast('Text extracted');
+  } catch (err) { setExtractStatus(err.message || 'Extract failed.'); showToast('Failed'); }
+}
+function formatPastedMCQs() {
+  const area = document.getElementById('addText'); const cleaned = normalizeExtractedMCQText(area.value);
+  if (!cleaned) { setExtractStatus('No valid MCQs detected.'); showToast('No MCQs'); return ''; }
+  area.value = cleaned; setExtractStatus(`Formatted MCQs. Click Parse & Distribute.`); showToast(`Formatted`); return cleaned;
+}
+function clearExtractedMCQText() { document.getElementById('addText').value = ''; document.getElementById('mcqExtractFile').value = ''; setExtractStatus('Supported format: Q1, A), B), C), D), Ans:, Note:.'); }
+
+function getMCQs() { 
+    try {
+        let d = JSON.parse(localStorage.getItem("mcq_data"));
+        return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch(e) { return {}; }
+}
+function saveMCQs(d) { localStorage.setItem("mcq_data", JSON.stringify(d)); updateSelects(); updateStats(); updateDeleteSelects(); renderDashboardMetrics(); renderSyllabusTree(); populateSyllabusDropdown(); }
+
+// --- AUTO-ROUTING WITH GENERAL / UNCLASSIFIED MCQs FALLBACK ---
+function detectBestSyllabusTopic(questionText) {
+    const q = questionText.toLowerCase();
+    
+    if (q.includes('d&a') || q.includes('discipline') || q.includes('suspension') || q.includes('penalty') || q.includes('charge sheet') || q.includes('inquiry') || q.includes('rs(d&a)')) 
+        return "7.2 Railway Servants (D&A) Rules, 1968 & Standard Forms";
+    if (q.includes('rajbhasha') || q.includes('official language') || q.includes('region a') || q.includes('region b') || q.includes('region c') || q.includes('hindi') || q.includes('8th schedule')) 
+        return "11.1 Official Languages Act & Rules (Regions A, B, C)";
+    if (q.includes('pension') || q.includes('nps') || q.includes('ups') || q.includes('gratuity') || q.includes('commutation') || q.includes('relhs') || q.includes('pensioner')) 
+        return "8.2 Old & New Pension Schemes (NPS, UPS) & Qualifying Service";
+    if (q.includes('leave') || q.includes('lap') || q.includes('lhap') || q.includes('joining time') || q.includes('study leave') || q.includes('casual leave')) 
+        return "3.9 Leave Rules, Joining Time & Encashment";
+    if (q.includes('pass') || q.includes('pto') || q.includes('ailtc') || q.includes('school pass') || q.includes('complimentary pass')) 
+        return "3.10 Pass Rules & AILTC";
+    if (q.includes('hoer') || q.includes('intensive') || q.includes('continuous') || q.includes('intermittent') || q.includes('overtime') || q.includes('night duty')) 
+        return "3.12 HOER & Overtime";
+    if (q.includes('allowance') || q.includes('hra') || q.includes('ta/da') || q.includes('transport allowance') || q.includes('ctg') || q.includes('running allowance')) 
+        return "3.3 Allowances (Running Staff), Advances & Recoveries";
+    if (q.includes('selection') || q.includes('suitability') || q.includes('trade test') || q.includes('promotion') || q.includes('seniority') || q.includes('panel')) 
+        return "3.5 Selection, Suitability and Trade Tests";
+    if (q.includes('tender') || q.includes('budget') || q.includes('operating ratio') || q.includes('audit') || q.includes('financial') || q.includes('estimate') || q.includes('sop') || q.includes('wage') || q.includes('remuneration')) 
+        return "12.1 Financial Rules, Budget, Tenders, Working Expenses, Accounts";
+    if (q.includes('factory') || q.includes('industrial dispute') || q.includes('trade union') || q.includes('workmen') || q.includes('strike') || q.includes('compensation') || q.includes('wages act') || q.includes('minimum wages') || q.includes('claims') || q.includes('apprentice') || q.includes('ccaa') || q.includes('rdat')) 
+        return "5.3 Industrial Disputes Act & IR Code 2020";
+    if (q.includes('compassionate') || q.includes('sports quota') || q.includes('sbf') || q.includes('quarter') || q.includes('allotment')) 
+        return "2.4 Compassionate, Sports, Cultural, Scouts & Guides Quotas";
+    if (q.includes('hrms') || q.includes('ipas') || q.includes('e-office') || q.includes('sparrow') || q.includes('umid') || q.includes('nivaran')) 
+        return "9.1 IT Application Platforms & Digital Governance";
+
+    return "General / Unclassified MCQs";
+}
+
+// --- BULLETPROOF DUPLICATE DETECTION ACROSS ENTIRE LIBRARY ---
+function isDuplicateAcrossGlobalLibrary(questionText, allData) {
+    const cleanQ = questionText.trim().toLowerCase().replace(/[\?\.\!]/g, '');
+    for (const topic of Object.keys(allData)) {
+        for (const item of allData[topic]) {
+            if (item.q && item.q.trim().toLowerCase().replace(/[\?\.\!]/g, '') === cleanQ) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// --- ROBUST PARSER SUPPORTING ALL VARIATIONS OF QUESTIONS, OPTIONS, AND ANSWERS ---
+function parseAndDistributeMCQs() {
+  let txt = document.getElementById('addText').value;
+  if(!txt) return showToast("Missing MCQ Content");
+  
+  const manualTopic = document.getElementById('syllabusDropdownSelect').value;
+  const customManualTopic = document.getElementById('manualCustomTopicInput').value.trim();
+  const isQP = document.getElementById('isQuestionPaper').checked;
+  const qpName = document.getElementById('qpName').value.trim();
+  
+  let data = getMCQs();
+  
+  const lines = txt.split(/\r?\n/);
+  let questions = []; 
+  let currentQ = null;
+  
+  const pushCurrent = () => {
+      if (currentQ) {
+          currentQ.q = currentQ.q.trim();
+          if (currentQ.o) currentQ.o = currentQ.o.map(o => o.trim()).filter(Boolean);
+          if (currentQ.q && currentQ.o && currentQ.o.length >= 2) {
+              questions.push(currentQ);
+          }
+      }
+  };
+
+  const qStartRegex = /^(?:Q\s*)?(?:\.?\s*no\.?)?\s*\(?(\d+)\)?\s*[\).:]\s*(.+)?$/i;
+  const optStartRegex = /^\s*(?:\(?([a-zA-Z0-9])\)?)\s*[\).:]\s*(.+)$/;
+  const ansStartRegex = /^\s*(?:Ans|Answer|ANSWER)\s*[:.-]?\s*([a-zA-Z0-9])\b/i;
+  const noteStartRegex = /^\s*(?:Note|Explanation)\s*[:.-]\s*(.+)$/i;
+
+  for (let i = 0; i < lines.length; i++) {
+      let line = lines[i].trim();
+      if (!line) continue;
+
+      let qMatch = line.match(qStartRegex);
+      if (qMatch) {
+          pushCurrent();
+          currentQ = { q: qMatch[2] || '', o: [], a: -1, n: '' };
+          continue;
+      }
+
+      if (!currentQ) {
+          currentQ = { q: line, o: [], a: -1, n: '' };
+          continue;
+      }
+
+      let ansMatch = line.match(ansStartRegex);
+      if (ansMatch) {
+          let token = ansMatch[1].toUpperCase();
+          let charCode = token.charCodeAt(0);
+          if (charCode >= 65 && charCode <= 90) currentQ.a = charCode - 65;
+          else if (charCode >= 48 && charCode <= 57) currentQ.a = parseInt(token) - 1;
+          continue;
+      }
+
+      let optMatch = line.match(optStartRegex);
+      if (optMatch) {
+          let token = optMatch[1].toUpperCase();
+          let idx = -1;
+          if (/^[A-Z]$/.test(token)) idx = token.charCodeAt(0) - 65;
+          else if (/^\d+$/.test(token)) idx = parseInt(token) - 1;
+
+          if (idx >= 0) {
+              currentQ.o[idx] = optMatch[2].trim();
+          } else {
+              currentQ.o.push(optMatch[2].trim());
+          }
+          continue;
+      }
+
+      let noteMatch = line.match(noteStartRegex);
+      if (noteMatch) {
+          currentQ.n = noteMatch[1].trim();
+          continue;
+      }
+
+      // Check if line is a standalone answer key line like "d" or "ANSWER: d"
+      if (/^(?:Ans|Answer|ANSWER)\s*[:.-]?\s*[A-Za-z0-9]$/i.test(line) || /^[a-zA-Z0-9]$/.test(line)) {
+          let token = line.replace(/^(?:Ans|Answer|ANSWER)\s*[:.-]?\s*/i, '').trim().toUpperCase();
+          let charCode = token.charCodeAt(0);
+          if (charCode >= 65 && charCode <= 90) currentQ.a = charCode - 65;
+          else if (charCode >= 48 && charCode <= 57) currentQ.a = parseInt(token) - 1;
+          continue;
+      }
+
+      // Fallback text continuation
+      if (currentQ.o.length === 0) {
+          currentQ.q += " " + line;
+      } else {
+          currentQ.o[currentQ.o.length - 1] += " " + line;
+      }
+  }
+  pushCurrent();
+
+  let addedCount = 0;
+  let dupCount = 0;
+  let parsedTopicCounts = {};
+
+  questions.forEach(q => {
+      const isGlobalDuplicate = isDuplicateAcrossGlobalLibrary(q.q, data);
+      
+      let targetTopic = "General / Unclassified MCQs";
+      if (customManualTopic) {
+          targetTopic = customManualTopic;
+      } else if (manualTopic) {
+          targetTopic = manualTopic;
+      } else {
+          targetTopic = detectBestSyllabusTopic(q.q);
+      }
+
+      if(!data[targetTopic]) data[targetTopic] = [];
+
+      if (isGlobalDuplicate) {
+          if (isQP && qpName) {
+              const tag = `⭐ Asked earlier in: ${qpName}`;
+              if (!q.n || !q.n.includes(qpName)) {
+                  q.n = q.n ? q.n + `<br>${tag}` : tag;
+              }
+              data[targetTopic].push(q);
+              dupCount++;
+              addedCount++;
+              parsedTopicCounts[targetTopic] = (parsedTopicCounts[targetTopic] || 0) + 1;
+          } else {
+              dupCount++;
+          }
+      } else {
+          data[targetTopic].push(q);
+          addedCount++;
+          parsedTopicCounts[targetTopic] = (parsedTopicCounts[targetTopic] || 0) + 1;
+      }
+  });
+  
+  saveMCQs(data); 
+  document.getElementById('addText').value = '';
+  document.getElementById('manualCustomTopicInput').value = '';
+  document.getElementById('syllabusDropdownSelect').value = '';
+
+  let summaryMsg = `Parsed & Distributed ${addedCount} MCQs successfully! (${dupCount} duplicates checked)\n`;
+  for (const [top, cnt] of Object.entries(parsedTopicCounts)) {
+      summaryMsg += `• ${top}: ${cnt} MCQs\n`;
+  }
+  showToast(summaryMsg);
+}
+
+function appendMCQsToSelectedTopic() {
+    const manualTopic = document.getElementById('syllabusDropdownSelect').value;
+    const customManualTopic = document.getElementById('manualCustomTopicInput').value.trim();
+    
+    let targetTopic = customManualTopic || manualTopic;
+    if (!targetTopic) targetTopic = "General / Unclassified MCQs";
+    
+    let txt = document.getElementById('addText').value;
+    if(!txt) return showToast("Missing MCQ Content");
+    
+    const isQP = document.getElementById('isQuestionPaper').checked;
+    const qpName = document.getElementById('qpName').value.trim();
+    
+    let data = getMCQs();
+    if(!data[targetTopic]) data[targetTopic] = [];
+    
+    const lines = txt.split(/\r?\n/);
+    let questions = []; 
+    let currentQ = null;
+    
+    const pushCurrent = () => {
+        if (currentQ) {
+            currentQ.q = currentQ.q.trim();
+            if (currentQ.o) currentQ.o = currentQ.o.map(o => o.trim()).filter(Boolean);
+            if (currentQ.q && currentQ.o && currentQ.o.length >= 2) {
+                questions.push(currentQ);
+            }
+        }
+    };
+
+    const qStartRegex = /^(?:Q\s*)?(?:\.?\s*no\.?)?\s*\(?(\d+)\)?\s*[\).:]\s*(.+)?$/i;
+    const optStartRegex = /^\s*(?:\(?([a-zA-Z0-9])\)?)\s*[\).:]\s*(.+)$/;
+    const ansStartRegex = /^\s*(?:Ans|Answer|ANSWER)\s*[:.-]?\s*([a-zA-Z0-9])\b/i;
+    const noteStartRegex = /^\s*(?:Note|Explanation)\s*[:.-]\s*(.+)$/i;
+
+    for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (!line) continue;
+
+        let qMatch = line.match(qStartRegex);
+        if (qMatch) {
+            pushCurrent();
+            currentQ = { q: qMatch[2] || '', o: [], a: -1, n: '' };
+            continue;
+        }
+
+        if (!currentQ) {
+            currentQ = { q: line, o: [], a: -1, n: '' };
+            continue;
+        }
+
+        let ansMatch = line.match(ansStartRegex);
+        if (ansMatch) {
+            let token = ansMatch[1].toUpperCase();
+            let charCode = token.charCodeAt(0);
+            if (charCode >= 65 && charCode <= 90) currentQ.a = charCode - 65;
+            else if (charCode >= 48 && charCode <= 57) currentQ.a = parseInt(token) - 1;
+            continue;
+        }
+
+        let optMatch = line.match(optStartRegex);
+        if (optMatch) {
+            let token = optMatch[1].toUpperCase();
+            let idx = -1;
+            if (/^[A-Z]$/.test(token)) idx = token.charCodeAt(0) - 65;
+            else if (/^\d+$/.test(token)) idx = parseInt(token) - 1;
+
+            if (idx >= 0) {
+                currentQ.o[idx] = optMatch[2].trim();
+            } else {
+                currentQ.o.push(optMatch[2].trim());
+            }
+            continue;
+        }
+
+        let noteMatch = line.match(noteStartRegex);
+        if (noteMatch) {
+            currentQ.n = noteMatch[1].trim();
+            continue;
+        }
+
+        if (/^(?:Ans|Answer|ANSWER)\s*[:.-]?\s*[A-Za-z0-9]$/i.test(line) || /^[a-zA-Z0-9]$/.test(line)) {
+            let token = line.replace(/^(?:Ans|Answer|ANSWER)\s*[:.-]?\s*/i, '').trim().toUpperCase();
+            let charCode = token.charCodeAt(0);
+            if (charCode >= 65 && charCode <= 90) currentQ.a = charCode - 65;
+            else if (charCode >= 48 && charCode <= 57) currentQ.a = parseInt(token) - 1;
+            continue;
+        }
+
+        if (currentQ.o.length === 0) {
+            currentQ.q += " " + line;
+        } else {
+            currentQ.o[currentQ.o.length - 1] += " " + line;
+        }
+    }
+    pushCurrent();
+
+    let addedCount = 0;
+    let dupCount = 0;
+
+    questions.forEach(q => {
+        const isGlobalDuplicate = isDuplicateAcrossGlobalLibrary(q.q, data);
+        if (isGlobalDuplicate) {
+            if (isQP && qpName) {
+                const tag = `⭐ Asked earlier in: ${qpName}`;
+                if (!q.n || !q.n.includes(qpName)) {
+                    q.n = q.n ? q.n + `<br>${tag}` : tag;
+                }
+                data[targetTopic].push(q);
+                dupCount++;
+                addedCount++;
+            } else {
+                dupCount++;
+            }
+        } else {
+            data[targetTopic].push(q);
+            addedCount++;
+        }
+    });
+    
+    saveMCQs(data);
+    document.getElementById('addText').value = '';
+    document.getElementById('manualCustomTopicInput').value = '';
+    document.getElementById('syllabusDropdownSelect').value = '';
+    showToast(`Appended ${addedCount} MCQs directly to "${targetTopic}". (${dupCount} duplicates checked)`);
+}
+
+function updateSelects() {
+  try {
+      const data = getMCQs(); const keys = Object.keys(data).sort();
+      const selects = [document.getElementById('viewTopicSelect'), document.getElementById('quizTopicSelect')];
+      selects.forEach(sel => {
+        if(!sel) return;
+        const currentVal = sel.value; sel.innerHTML = '<option value="">-- Select Topic --</option>';
+        keys.forEach(t => { sel.innerHTML += `<option value="${t}" ${t === currentVal ? 'selected' : ''}>${t} (${data[t].length})</option>`; });
+      });
+      updateDeleteSelects();
+      populateSyllabusDropdown();
+  } catch(e){}
+}
+
+function renderViewMode() {
+  const t = document.getElementById('viewTopicSelect').value; 
+  const container = document.getElementById('viewContainer'); 
+  if(!container) return;
+  container.innerHTML = '';
+  if (!t) return;
+  const bookmarks = getBookmarks();
+  
+  getMCQs()[t].forEach((item, idx) => {
+    const isBookmarked = bookmarks.some(b => b.topic === t && b.qIndex === idx);
+    const el = document.createElement('div'); 
+    el.className = 'mcq-card';
+    
+    let optsHtml = ''; 
+    if (item.o) {
+        item.o.forEach((opt, i) => { 
+            const isAns = (i === item.a); 
+            optsHtml += `<div class="mcq-opt ${isAns ? 'correct' : ''}">${String.fromCharCode(65+i)}) ${opt}</div>`; 
+        });
+    }
+    
+    el.innerHTML = `
+      <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${t.replace(/'/g, "\\'")}', ${idx}); renderViewMode();">★</button>
+      <div class="mcq-q"><strong>Q${idx+1}. ${item.q}</strong></div>
+      ${optsHtml}
+      ${item.n ? `<div class="note-box">Note: ${item.n}</div>` : ''}
+    `;
+    container.appendChild(el);
+  });
+}
+
+// --- QUIZ & EXAM TIMERS ---
+let activeExamQuestions = [];
+let quizTimerInterval = null;
+let remainingSeconds = 0;
+let currentQuizTopicName = "";
+
+function toggleQuizSettings() {
+    const type = document.getElementById('quizModeSelect').value;
+    const topicSel = document.getElementById('quizTopicSelect');
+    const sizeSel = document.getElementById('quizSizeSelect');
+    const feedbackSel = document.getElementById('quizFeedbackSelect');
+
+    if (type === 'mock30' || type === 'mock70') {
+        topicSel.style.display = 'none';
+        feedbackSel.value = 'submit';
+        feedbackSel.disabled = true;
+        sizeSel.style.display = 'block';
+    } else {
+        topicSel.style.display = 'block';
+        feedbackSel.disabled = false;
+        sizeSel.style.display = 'block';
+    }
+    resetQuizMode();
+}
+
+function toggleExamSubtype() {
+    resetQuizMode();
+}
+
+function resetQuizMode() { 
+    const qc = document.getElementById('quizContainer');
+    if(qc) qc.innerHTML = ''; 
+    const erc = document.getElementById('examResultContainer');
+    if(erc) erc.style.display = 'none'; 
+    const seb = document.getElementById('submitExamBtn');
+    if(seb) seb.style.display = 'none'; 
+    const qtd = document.getElementById('quizTimerDisplay');
+    if(qtd) qtd.style.display = 'none';
+    if(quizTimerInterval) clearInterval(quizTimerInterval);
+    activeExamQuestions = []; 
+}
+
+function getExamHistory() { 
+    try {
+        let data = JSON.parse(localStorage.getItem("exam_history"));
+        return Array.isArray(data) ? data : [];
+    } catch(e) { return []; }
+}
+function saveExamHistory(h) { localStorage.setItem("exam_history", JSON.stringify(h)); renderExamHistory(); }
+
+function toggleExamHistory() {
+    const el = document.getElementById('examHistoryContainer');
+    if(el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function renderExamHistory() {
+    const history = getExamHistory();
+    const div = document.getElementById('examHistoryList');
+    if(!div) return;
+    div.innerHTML = '';
+    if (history.length === 0) { div.innerHTML = "<p style='color:var(--secondary); font-size:0.9rem;'>No past exams yet.</p>"; return; }
+    
+    history.sort((a,b) => b.id - a.id).forEach(exam => {
+        div.innerHTML += `
+        <div class="exam-history-item">
+            <div>
+                <strong>Type:</strong> ${exam.type || 'Exam'} | <strong>Date:</strong> ${exam.date} <br>
+                <strong>Score:</strong> <span style="color:var(--success); font-weight:bold;">${exam.score} / ${exam.total}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="retakeExam(${exam.id})">Retake Exam</button>
+        </div>`;
+    });
+}
+
+function retakeExam(id) {
+    const exam = getExamHistory().find(e => e.id === id);
+    if (!exam) return;
+    const modeSel = document.getElementById('quizModeSelect');
+    if(exam.type.includes('30%')) {
+        modeSel.value = 'mock30';
+    } else if(exam.type.includes('70%')) {
+        modeSel.value = 'mock70';
+    } else {
+        modeSel.value = 'topic';
+        // Try to match topic if it was a custom test
+        const topicMatch = exam.type.match(/Quiz: (.*)/);
+        if(topicMatch) {
+            document.getElementById('quizTopicSelect').value = topicMatch[1];
+        }
+    }
+    
+    document.getElementById('quizFeedbackSelect').value = 'submit';
+    toggleQuizSettings();
+    activeExamQuestions = exam.questions; 
+    
+    let timerSeconds = 3600;
+    if(exam.type.includes('70%')) timerSeconds = 6600;
+    else if(exam.type.includes('Quiz:')) timerSeconds = activeExamQuestions.length * 60;
+    
+    renderActiveExam(exam.type, timerSeconds);
+    showToast(`Retaking exam from ${exam.date}`);
+}
+
+function renderQuizMode() {
+    const mode = document.getElementById('quizModeSelect').value;
+    const topic = document.getElementById('quizTopicSelect').value;
+    const feedback = document.getElementById('quizFeedbackSelect').value;
+    const size = document.getElementById('quizSizeSelect').value;
+
+    resetQuizMode();
+
+    let questions = [];
+    const allData = getMCQs();
+
+    let title = "";
+    let timerSeconds = 0;
+
+    if (mode === 'mock30' || mode === 'mock70') {
+        Object.values(allData).forEach(topicQs => questions.push(...topicQs));
+        shuffleArray(questions);
+        title = mode === 'mock30' ? "APO 30% Mock Exam" : "APO 70% Mock Exam";
+        timerSeconds = mode === 'mock30' ? 3600 : 6600;
+        let limit = size === 'all' ? questions.length : parseInt(size);
+        questions = questions.slice(0, limit);
+    } else {
+        if(!topic) return showToast("Select a topic.");
+        const topicData = allData[topic];
+        if(!topicData || topicData.length === 0) return showToast("No questions in this topic.");
+        currentQuizTopicName = topic;
+        questions = [...topicData];
+        shuffleArray(questions);
+        let limit = size === 'all' ? questions.length : parseInt(size);
+        questions = questions.slice(0, limit);
+        title = `Quiz: ${topic}`;
+        timerSeconds = questions.length * 60; 
+    }
+
+    activeExamQuestions = questions;
+
+    if (feedback === 'submit') {
+        renderActiveExam(title, timerSeconds);
+    } else {
+        renderPracticeQuiz(questions, title.replace('Quiz: ', ''));
+    }
+}
+
+function startQuizTimer(seconds) {
+    if(!seconds || seconds <= 0) return;
+    remainingSeconds = seconds;
+    const timerDisplay = document.getElementById('quizTimerDisplay');
+    const clock = document.getElementById('timerClock');
+    timerDisplay.style.display = 'block';
+    
+    quizTimerInterval = setInterval(() => {
+        remainingSeconds--;
+        let m = Math.floor(remainingSeconds / 60);
+        let s = remainingSeconds % 60;
+        clock.textContent = `⏱️ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        
+        if (remainingSeconds <= 0) {
+            clearInterval(quizTimerInterval);
+            showToast("Time's Up! Submitting exam automatically.");
+            submitExam();
+        }
+    }, 1000);
+}
+
+function renderPracticeQuiz(questions, topicName) {
+    const div = document.getElementById('quizContainer'); 
+    if(!div || questions.length === 0) return showToast("No questions found.");
+    const bookmarks = getBookmarks();
+
+    startPracticeSessionTimer();
+
+    questions.forEach((q, i) => {
+        const isBookmarked = bookmarks.some(b => b.topic === topicName && b.qIndex === i);
+        let optsHtml = '';
+        if (q.o) {
+            q.o.forEach((o,j) => {
+                optsHtml += `<div class="mcq-opt" onclick="check(this, ${j}, ${q.a}, '${topicName.replace(/'/g, "\\'")}', ${i})">${String.fromCharCode(65+j)}) ${o}</div>`;
+            });
+        }
+        div.innerHTML += `<div class="mcq-card" id="q-${i}" data-ans="${q.a}" data-topic="${topicName}" data-qindex="${i}">
+          <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${topicName.replace(/'/g, "\\'")}', ${i})">★</button>
+          <div class="mcq-q"><strong>Q${i+1}: ${q.q}</strong></div>
+          ${optsHtml}
+          ${q.n ? `<div class="note-box" id="note-${i}" style="display:none">Note: ${q.n}</div>` : ''}
+        </div>`;
+    });
+    showToast(`Practice Quiz Started: ${questions.length} Qs.`);
+}
+
+function startPracticeSessionTimer() {
+    remainingSeconds = 900; 
+    const timerDisplay = document.getElementById('quizTimerDisplay');
+    const clock = document.getElementById('timerClock');
+    timerDisplay.style.display = 'block';
+    
+    if(quizTimerInterval) clearInterval(quizTimerInterval);
+    quizTimerInterval = setInterval(() => {
+        remainingSeconds--;
+        let m = Math.floor(remainingSeconds / 60);
+        let s = remainingSeconds % 60;
+        clock.textContent = `⏱️ Session Time: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (remainingSeconds <= 0) clearInterval(quizTimerInterval);
+    }, 1000);
+}
+
+function renderActiveExam(examTitle, durationSeconds) {
+    const div = document.getElementById('quizContainer'); 
+    if(!div || activeExamQuestions.length === 0) return showToast("No questions found.");
+    const bookmarks = getBookmarks();
+
+    activeExamQuestions.forEach((q, i) => {
+        // Find if this specific question string matches a bookmarked string globally
+        // For exams, finding exact original index is complex since they are shuffled, 
+        // so we use the generic "APO Exam" topic for bookmarks made inside the exam.
+        const isBookmarked = bookmarks.some(b => b.topic === "APO Exam" && b.qIndex === i);
+        let optsHtml = '';
+        if (q.o) {
+            q.o.forEach((o,j) => {
+                optsHtml += `<div class="mcq-opt" onclick="selectExamOption(this, ${j})">${String.fromCharCode(65+j)}) ${o}</div>`;
+            });
+        }
+        div.innerHTML += `<div class="mcq-card" id="q-${i}" data-ans="${q.a}">
+          <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('APO Exam', ${i})">★</button>
+          <div class="mcq-q"><strong>Q${i+1}: ${q.q}</strong></div>
+          ${optsHtml}
+          ${q.n ? `<div class="note-box" id="note-${i}" style="display:none">Note: ${q.n}</div>` : ''}
+        </div>`;
+    });
+    document.getElementById('submitExamBtn').style.display = 'inline-block';
+    showToast(`${examTitle} Started: ${activeExamQuestions.length} Qs.`);
+    startQuizTimer(durationSeconds);
+}
+
+function check(el, idx, ans, topic, qIdx) {
+  const card = el.closest('.mcq-card'); if(card.classList.contains('answered')) return;
+  card.classList.add('answered'); el.classList.add('selected');
+  if(idx === ans) { el.classList.add('correct'); showToast("Correct!"); } 
+  else { el.classList.add('wrong'); const correctEl = card.querySelectorAll('.mcq-opt')[ans]; if(correctEl) correctEl.classList.add('correct'); showToast("Wrong!"); }
+  const note = document.getElementById(`note-${card.id.split('-')[1]}`); if(note) note.style.display = 'block';
+  
+  markQuestionAnswered(topic, qIdx);
+}
+
+function selectExamOption(el, idx) {
+    const card = el.closest('.mcq-card');
+    if (card.classList.contains('submitted')) return; 
+    card.querySelectorAll('.mcq-opt').forEach(opt => { opt.classList.remove('selected'); opt.removeAttribute('data-selected'); });
+    el.classList.add('selected'); el.setAttribute('data-selected', 'true');
+}
+
+function submitExam() {
+    if(quizTimerInterval) clearInterval(quizTimerInterval);
+    const qtd = document.getElementById('quizTimerDisplay');
+    if(qtd) qtd.style.display = 'none';
+
+    const qc = document.getElementById('quizContainer');
+    if(!qc) return;
+    const cards = qc.querySelectorAll('.mcq-card');
+    let score = 0;
+    
+    let examName = "Exam";
+    const mode = document.getElementById('quizModeSelect').value;
+    if(mode === 'mock30') examName = 'APO 30% LDCE Exam';
+    else if(mode === 'mock70') examName = 'APO 70% LDCE Exam';
+    else examName = `Quiz: ${document.getElementById('quizTopicSelect').value}`;
+
+    cards.forEach((card, i) => {
+        card.classList.add('submitted'); 
+        const ans = parseInt(card.getAttribute('data-ans'));
+        const options = card.querySelectorAll('.mcq-opt');
+
+        options.forEach((opt, j) => {
+            const isSelected = opt.getAttribute('data-selected') === 'true';
+            if (isSelected && j === ans) { opt.classList.add('correct'); score++; } 
+            else if (isSelected && j !== ans) { opt.classList.add('wrong'); } 
+            else if (!isSelected && j === ans) { opt.classList.add('correct'); }
+            opt.style.cursor = 'default';
+        });
+        const note = document.getElementById(`note-${i}`); if(note) note.style.display = 'block';
+    });
+
+    const resContainer = document.getElementById('examResultContainer');
+    resContainer.style.display = 'block';
+    resContainer.innerHTML = `<h2 style="color:var(--success); margin:10px 0;">${examName} Complete!</h2><h3>Final Score: ${score} / ${cards.length}</h3>`;
+    document.getElementById('submitExamBtn').style.display = 'none';
+    
+    let hist = getExamHistory();
+    hist.push({
+        id: Date.now(),
+        type: examName,
+        date: new Date().toLocaleString(),
+        score: score,
+        total: cards.length,
+        questions: activeExamQuestions
+    });
+    saveExamHistory(hist);
+    document.querySelector('.app-content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// --- PASSWORD-PROTECTED DELETION SYSTEM ---
+let pendingDeletionType = null;
+let pendingPaperId = null;
+
+function promptDelete(type) {
+    pendingDeletionType = type;
+    document.getElementById('deleteActionPasswordInput').value = "";
+    document.getElementById('deletePasswordModal').style.display = 'flex';
+}
+
+function executeVerifiedDeletion() {
+    const entered = document.getElementById('deleteActionPasswordInput').value;
+    const savedPass = localStorage.getItem("app_password") || "1234";
+    
+    if (entered !== savedPass) {
+        showToast("Incorrect PIN! Deletion aborted.");
+        return;
+    }
+    
+    document.getElementById('deletePasswordModal').style.display = 'none';
+    
+    if (pendingDeletionType === 'topic') {
+        const t = document.getElementById('deleteTopicSelect').value; 
+        if (!t) return showToast("Select an MCQ topic first.");
+        let d = getMCQs(); delete d[t]; saveMCQs(d); 
+        showToast("Topic Deleted"); updateDeleteSelects(); updateSelects();
+    } else if (pendingDeletionType === 'question') {
+        const topic = document.getElementById('deleteSpecificTopicSelect').value;
+        const qIndex = document.getElementById('deleteSpecificMcqSelect').value;
+        if(!topic || qIndex === "") return showToast("Select a topic and question.");
+        let d = getMCQs();
+        if(d[topic]) {
+            d[topic].splice(parseInt(qIndex), 1);
+            if(d[topic].length === 0) delete d[topic];
+            saveMCQs(d);
+            showToast("Question Deleted");
+            updateDeleteSelects();
+            updateSelects();
+        }
+    } else if (pendingDeletionType === 'note') {
+        const t = document.getElementById('deleteNoteSelect').value; 
+        if (!t) return showToast("Select a note topic first.");
+        let n = getTextNotes(); delete n[t]; localStorage.setItem("txt_notes", JSON.stringify(n));
+        deleteFile(`note_${t}`).then(() => { 
+            showToast("Note Deleted"); 
+            loadSavedNotesList(); renderHomeNote(); updateDeleteSelects(); 
+        });
+    } else if (pendingDeletionType === 'all_images') {
+        clearCarouselImagesConfirmed();
+    } else if (pendingDeletionType === 'modal_image') {
+        deleteModalImageConfirmed();
+    } else if (pendingDeletionType === 'paper') {
+        deleteFile(pendingPaperId).then(() => { 
+            showToast("Paper Deleted"); 
+            loadPaperList(); updateDeleteSelects(); 
+        });
+    }
+    pendingDeletionType = null;
+}
+
+function updateDeleteSelects() {
+  try {
+      const mcqData = getMCQs(); const mcqKeys = Object.keys(mcqData).sort();
+      
+      const topicSel = document.getElementById('deleteTopicSelect');
+      const specTopicSel = document.getElementById('deleteSpecificTopicSelect');
+      
+      if(topicSel) {
+          topicSel.innerHTML = '<option value="">-- Select MCQ Topic to Delete --</option>';
+          mcqKeys.forEach(t => { topicSel.innerHTML += `<option value="${t}">${t} (${mcqData[t].length})</option>`; });
+      }
+      
+      if(specTopicSel) {
+          specTopicSel.innerHTML = '<option value="">-- Select Topic First --</option>';
+          mcqKeys.forEach(t => { specTopicSel.innerHTML += `<option value="${t}">${t} (${mcqData[t].length})</option>`; });
+      }
+      
+      populateSpecificMcqDropdown();
+
+      getKeys(keys => {
+        const notes = getTextNotes();
+        const noteKeys = new Set([...Object.keys(notes), ...keys.map(k=>k.replace('note_','')).filter(k => !k.startsWith('paper_') && !k.startsWith('carousel_'))]);
+        const noteSel = document.getElementById('deleteNoteSelect'); 
+        if(noteSel) {
+            noteSel.innerHTML = '<option value="">-- Select Note Topic --</option>';
+            Array.from(noteKeys).sort().forEach(o => { noteSel.innerHTML += `<option value="${o}">${o}</option>`; });
+        }
+      });
+      renderDeletePaperList();
+  } catch(e) {}
+}
+
+function populateSpecificMcqDropdown() {
+    try {
+        const topic = document.getElementById('deleteSpecificTopicSelect').value;
+        const specificSel = document.getElementById('deleteSpecificMcqSelect');
+        if(!specificSel) return;
+        specificSel.innerHTML = '<option value="">-- Select Specific Question to Delete --</option>';
+        
+        if(!topic) return;
+        const mcqData = getMCQs();
+        const questions = mcqData[topic] || [];
+        
+        questions.forEach((q, idx) => {
+            const preview = q.q.length > 60 ? q.q.substring(0, 60) + '...' : q.q;
+            specificSel.innerHTML += `<option value="${idx}">Q${idx+1}: ${preview}</option>`;
+        });
+    } catch(e){}
+}
+
+async function deleteModalImageConfirmed() {
+    if (cheatImages.length === 0) return;
+    const currentImg = cheatImages[cheatIdx];
+    await deleteFile(currentImg.id);
+    if(currentImg.url.startsWith('blob:')) URL.revokeObjectURL(currentImg.url);
+    
+    cheatImages.splice(cheatIdx, 1);
+    if (cheatIdx >= cheatImages.length) {
+        cheatIdx = Math.max(0, cheatImages.length - 1);
+    }
+    updateCarousel();
+    closeImageModal();
+    showToast("Image Deleted Successfully");
+}
+
+async function clearCarouselImagesConfirmed() {
+    if (cheatImages.length === 0) return;
+    for (const img of cheatImages) await deleteFile(img.id);
+    cheatImages.forEach(img => { if(img.url.startsWith('blob:')) URL.revokeObjectURL(img.url); });
+    cheatImages = []; cheatIdx = 0; updateCarousel(); showToast("All Images Deleted");
+}
+
+function renderDeletePaperList() {
+    getKeys(keys => {
+        const div = document.getElementById('deletePaperList'); if(!div) return;
+        div.innerHTML = '';
+        const paperKeys = keys.filter(k=>k.startsWith('paper_')).sort().reverse();
+        if (paperKeys.length === 0) { div.innerHTML = '<div style="color:var(--secondary); padding:0.5rem; background:var(--card); border-radius:0.5rem; border: 1px solid var(--border);">No papers uploaded.</div>'; return; }
+        paperKeys.forEach(k => {
+          getFile(k, res => {
+            if (res) {
+                const item = document.createElement('div'); item.className = 'pdf-list-item';
+                item.style.cssText = 'background:var(--card); padding:0.75rem; margin-bottom:0.5rem; border-radius:0.5rem; display:flex; justify-content:space-between; align-items:center; border: 1px solid var(--border);';
+                item.innerHTML = `<span style="font-size: 0.9rem;"><strong>${res.meta.name}</strong></span><button class="btn btn-danger btn-sm" onclick="promptDeletePaper('${k}')">Delete</button>`;
+                div.appendChild(item);
+            }
+          });
+        });
+    });
+}
+
+function promptDeletePaper(id) {
+    pendingPaperId = id;
+    promptDelete('paper');
+}
+
+function saveNote() {
+  const t = document.getElementById('noteTopic').value.trim(); const rawTxt = document.getElementById('noteText').value; const f = document.getElementById('notePdf').files[0];
+  if (!t) return showToast("Topic name is required");
+  
+  if(rawTxt) { 
+      let n = getTextNotes(); 
+      const formattedTxt = cleanAndFormatNoteText(rawTxt);
+      n[t] = n[t] ? n[t] + "\n" + formattedTxt : formattedTxt; 
+      localStorage.setItem("txt_notes", JSON.stringify(n)); 
+      renderHomeNote(); 
+  }
+  if(f) { saveFile(`note_${t}`, f, {name: f.name}).then(() => { loadSavedNotesList(); updateDeleteSelects(); showToast("Note & PDF Saved"); }); } 
+  else { showToast("Note Saved"); loadSavedNotesList(); updateDeleteSelects(); }
+  document.getElementById('noteTopic').value = ''; document.getElementById('noteText').value = ''; document.getElementById('notePdf').value = '';
+}
+function loadSavedNotesList() {
+  getKeys(keys => {
+    const opts = new Set([...Object.keys(getTextNotes()), ...keys.map(k=>k.replace('note_','')).filter(k => !k.startsWith('paper_') && !k.startsWith('carousel_'))]);
+    const sel = document.getElementById('savedNotesSelect'); if(!sel) return;
+    const currentVal = sel.value; sel.innerHTML = '<option value="">-- Select Note --</option>';
+    Array.from(opts).sort().forEach(o => { sel.innerHTML += `<option value="${o}" ${o === currentVal ? 'selected' : ''}>${o}</option>`; });
+    if (currentVal && !opts.has(currentVal)) {
+        const nda = document.getElementById('noteDisplayArea');
+        if(nda) nda.innerHTML = '';
+    }
+  });
+}
+function loadNoteView() {
+  const t = document.getElementById('savedNotesSelect').value; const area = document.getElementById('noteDisplayArea'); if(!area) return;
+  area.innerHTML = '';
+  if(!t) return;
+  const txt = getTextNotes()[t];
+  if(txt) area.innerHTML += `<div style="background:var(--card); padding:15px; margin-bottom:10px; border:1px solid var(--border); border-radius: 8px; white-space:pre-wrap; color:var(--text); line-height: 1.6;">${txt}</div>`;
+  getFile(`note_${t}`, res => { if(res) { area.innerHTML += `<div id="notePdfRender" class="pdf-viewer-container"></div>`; renderPDF(res.blob, 'notePdfRender'); } });
+}
+function savePaper() {
+  const n = document.getElementById('paperName').value.trim(); const f = document.getElementById('paperPdf').files[0];
+  if(n && f) { saveFile(`paper_${Date.now()}`, f, {name: n, date: new Date().toLocaleDateString()}).then(() => { loadPaperList(); updateDeleteSelects(); showToast("Paper Saved"); }); } 
+  else { showToast("Paper Name and PDF required"); }
+  document.getElementById('paperName').value = ''; document.getElementById('paperPdf').value = '';
+}
+function loadPaperList() {
+  getKeys(keys => {
+    const div = document.getElementById('paperList'); if(!div) return;
+    div.innerHTML = '';
+    const paperKeys = keys.filter(k=>k.startsWith('paper_')).sort().reverse();
+    if (paperKeys.length === 0) { div.innerHTML = '<div style="color:var(--secondary); padding:1rem; background:var(--card); border-radius:8px; border:1px solid var(--border);">No papers uploaded yet.</div>'; return; }
+    paperKeys.forEach(k => {
+      getFile(k, res => {
+        if (res) {
+            const item = document.createElement('div'); item.className = 'pdf-list-item';
+            item.style.cssText = 'background:var(--card); padding:1rem; margin-bottom:0.8rem; border-radius:0.75rem; display:flex; justify-content:space-between; align-items:center; border: 1px solid var(--border);';
+            item.innerHTML = `<span style="font-weight:bold;">${res.meta.name}</span><button class="btn btn-secondary btn-sm" onclick="viewPaper('${k}', '${res.meta.name}')">View</button>`;
+            div.appendChild(item);
+        }
+      });
+    });
+  });
+}
+function viewPaper(id, name) {
+  const view = document.getElementById('paperViewer'); document.getElementById('paperTitleViewer').innerText = name; view.style.display = 'block';
+  getFile(id, res => { renderPDF(res.blob, 'pdfRenderer'); }); 
+  document.querySelector('.app-content').scrollTo({ top: document.querySelector('.app-content').scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
