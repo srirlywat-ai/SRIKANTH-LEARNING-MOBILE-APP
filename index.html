@@ -42,14 +42,15 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   
-  body { 
+body { 
     font-family: "Segoe UI", system-ui, sans-serif; 
     background: var(--bg); 
     color: var(--text); 
     margin: 0; 
     padding: 0; 
     transition: background 0.3s, color 0.3s;
-    height: 100vh;
+    height: 100%; /* Fallback for older browsers */
+    height: 100dvh; /* Dynamic height fixes mobile browser UI overlap */
     display: flex;
     flex-direction: column;
     overflow: hidden; 
@@ -90,14 +91,13 @@
   }
 
   /* Main Content Area */
-  .app-content {
+ .app-content {
       flex: 1;
       overflow-y: auto;
       padding: 0.8rem;
-      padding-bottom: 100px; 
+      padding-bottom: 140px; /* Extra large padding to guarantee clearance */
       -webkit-overflow-scrolling: touch;
   }
-
   /* Bottom Navigation */
   .bottom-nav {
       position: fixed;
